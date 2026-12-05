@@ -301,7 +301,7 @@ function renderSettings(){
  <div class="sec-t">Zahl am App-Icon</div><div class="card"><div class="row"><div><b>Fällige Punkte am Icon zeigen</b><div class="mut">${!sa?'Geht, sobald die App auf dem Home-Bildschirm liegt.':canBadge?'Das iPhone fragt einmal nach Mitteilungen. Die Zahl aktualisiert sich beim Öffnen der App.':'Dieses Gerät unterstützt das nicht.'}</div></div><button id="bdg" class="${settings.badge?'sec':''}" style="flex:none" ${!canBadge||!sa?'disabled':''}>${settings.badge?'Ausschalten':'Einschalten'}</button></div></div>
  <div class="sec-t">Daten</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu eine Sicherung und leg sie in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Sicherung exportieren</button><button class="sec full" id="imp" style="margin-top:8px">Sicherung importieren</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.3</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.4</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -323,7 +323,11 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  const s=sheet(`<h3>${isNew?'Fahrzeug anlegen':'Fahrzeug bearbeiten'}</h3>
  <div class="seg" style="margin:10px 0"><button data-ty="auto" class="${type==='auto'?'on':''}">🚗 Auto</button><button data-ty="moto" class="${type==='moto'?'on':''}">🏍️ Motorrad</button></div>
  <div class="seg" id="fuelSeg" style="margin:0 0 10px;${type==='moto'?'display:none':''}"><button data-fu="benzin" class="${fuel==='benzin'?'on':''}">⛽ Benzin</button><button data-fu="diesel" class="${fuel==='diesel'?'on':''}">⛽ Diesel</button></div>
- <button class="sec full" id="scan">📄 Fahrzeugschein einlesen (Foto oder Galerie)</button><div id="scanst" class="mut" style="margin-top:6px"></div>
+ <div class="card" style="padding:12px 14px;margin:0"><b>📄 Daten vom Fahrzeugschein übernehmen</b>
+ <div class="mut" style="margin:6px 0 8px">1. Fahrzeugschein-Foto in der <b>Fotos-App</b> öffnen<br>2. Unten rechts auf das <b>Text-Symbol</b> tippen<br>3. Text lange drücken → <b>Alle auswählen</b> → <b>Kopieren</b><br>4. Hier auf <b>Einfügen</b> tippen</div>
+ <div class="row"><button id="paste">📋 Einfügen</button><button class="sec" id="scan">📷 Foto speichern</button></div>
+ <textarea id="ocrtxt" placeholder="…oder Text hier hinein einfügen" style="margin-top:8px;min-height:46px"></textarea>
+ <div id="scanst" class="mut" style="margin-top:6px"></div></div>
  <label>Name (z. B. „Mein Golf“)</label><input id="name" value="${esc(c.name)}">
  <div class="row"><div><label>Marke</label><input id="make" value="${esc(c.make)}"></div><div><label>Modell</label><input id="model" value="${esc(c.model)}"></div></div>
  <div class="row"><div><label>Kennzeichen</label><input id="plate" value="${esc(c.plate)}" autocapitalize="characters"></div><div><label>Erstzulassung</label><input id="firstReg" type="date" value="${esc(c.firstReg)}"></div></div>
@@ -336,6 +340,8 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#fuelSeg').style.display=type==='moto'?'none':''});
  s.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{fuel=b.dataset.fu;s.querySelectorAll('[data-fu]').forEach(x=>x.classList.toggle('on',x===b))});
  s.querySelector('#scan').onclick=()=>scanSchein(s);
+ const ta=s.querySelector('#ocrtxt');ta.addEventListener('input',()=>{if(ta.value.length>20)fillFromText(s,ta.value)});
+ s.querySelector('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){toast('Zwischenablage ist leer');return}ta.value=t;fillFromText(s,t)}catch(e){ta.focus();toast('Tippe ins Textfeld und wähle „Einfügen“')}};
  s.querySelector('#ok').onclick=async()=>{
   const fields={name:val(s,'name'),make:val(s,'make'),model:val(s,'model'),plate:val(s,'plate').toUpperCase(),firstReg:val(s,'firstReg'),vin:val(s,'vin').toUpperCase().replace(/\s/g,''),huDate:val(s,'hu'),insurer:val(s,'insurer'),insAmount:num(val(s,'insAmount')),insFreq:s.querySelector('#insFreq').value};
   if(!fields.name&&!fields.make){toast('Bitte Name oder Marke eintragen');return}
@@ -350,24 +356,31 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  else s.querySelector('#del').onclick=async()=>{if(!confirm(`„${vName(c)}“ mit allen Einträgen und Fotos löschen?`))return;
   for(const p of allPhotoIds(c))await phDel(p);cars=cars.filter(x=>x!==c);await save();go({tab:'veh'})}}
 
-// ---------- Fahrzeugschein-Texterkennung ----------
-let tessLoad=null;
+// ---------- Fahrzeugschein: Text per iPhone-Texterkennung (Live Text) einfügen ----------
 async function scanSchein(s){const f=await pickFile(false);if(!f)return;const st=s.querySelector('#scanst');
- st.textContent='⏳ Wird gelesen … beim ersten Mal 20–40 Sekunden.';
- try{const data=await shrink(f,2200);s._scanPhoto=data;
-  tessLoad=tessLoad||new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>{tessLoad=null;rej()};document.head.appendChild(sc)});
-  await tessLoad;const r=await Tesseract.recognize(data,'deu');const found=parseSchein(r.data.text);let n=0;
-  for(const [k,v] of Object.entries(found)){const i=s.querySelector('#'+k);if(v&&i&&!i.value){i.value=v;n++}}
-  st.textContent=n?`✅ ${n} Feld(er) erkannt – bitte kurz prüfen. Das Foto wird unter „Dokumente“ gespeichert.`:'Nichts sicher erkannt. Das Foto wird trotzdem gespeichert, bitte die Felder kurz selbst ausfüllen.'}
- catch(e){st.textContent=s._scanPhoto?'Einlesen hat nicht geklappt (Internet nötig). Das Foto wird trotzdem gespeichert.':'Foto konnte nicht geladen werden.'}}
+ try{s._scanPhoto=await shrink(f,2200);st.textContent='✅ Foto wird beim Speichern unter „Dokumente“ abgelegt.'}catch(e){st.textContent='Foto konnte nicht geladen werden.'}}
+function fillFromText(s,text){const found=parseSchein(text||'');let n=0;
+ for(const [k,v] of Object.entries(found)){const i=s.querySelector('#'+k);if(v&&i){i.value=v;n++}}
+ s.querySelector('#scanst').textContent=n?`✅ ${n} Feld(er) ausgefüllt – bitte kurz prüfen.`:'Im Text wurde nichts erkannt. Hast du den ganzen Text kopiert?';
+ if(n)toast(`${n} Feld(er) ausgefüllt`)}
 const BRANDS=['Volkswagen','VW','Audi','BMW','Mercedes-Benz','Mercedes','Opel','Ford','Skoda','Seat','Cupra','Toyota','Renault','Peugeot','Citroen','Fiat','Hyundai','Kia','Mazda','Nissan','Honda','Volvo','Dacia','Mini','Porsche','Tesla','Suzuki','Mitsubishi','Smart','Jeep','Land Rover','Alfa Romeo','Subaru','Lexus','Polestar','Yamaha','Kawasaki','KTM','Ducati','Triumph','Harley-Davidson','Aprilia','Husqvarna','Vespa','Piaggio','Royal Enfield','MV Agusta','Benelli'];
+const nice=v=>v.toLowerCase().replace(/(^|[\s\-\/])([a-zäöü])/g,(m,a,b)=>a+b.toUpperCase());
 function parseSchein(text){const out={};const T=text.toUpperCase();
- // FIN: 17 Zeichen ohne I, O, Q (Leerzeichen innerhalb einer Zeile werden ignoriert)
- for(const line of T.split('\n')){const m=line.replace(/^\W*[A-Z](\.\d)?\W+(?=\w{3,})/,'').replace(/[^A-Z0-9]/g,'').match(/[A-HJ-NPR-Z0-9]{17}/);if(m&&/\d/.test(m[0])&&/[A-Z]/.test(m[0])){out.vin=m[0];break}}
- const dates=[...T.matchAll(/(\d{2})[.,](\d{2})[.,](\d{4})/g)].map(([_,d,m,y])=>({d:+d,m:+m,y:+y,s:`${y}-${m}-${d}`})).filter(x=>x.m>=1&&x.m<=12&&x.d>=1&&x.d<=31&&x.y>1950&&x.y<=new Date().getFullYear());
- if(dates.length){dates.sort((a,b)=>a.s<b.s?-1:1);out.firstReg=dates[0].s}
- const pl=T.match(/\b([A-ZÄÖÜ]{1,3})[ -]([A-Z]{1,2})[ -]?(\d{1,4}[EH]?)\b/);if(pl)out.plate=`${pl[1]}-${pl[2]} ${pl[3]}`;
- for(const b of BRANDS)if(new RegExp('\\b'+b.toUpperCase().replace(/[- ]/g,'.?')+'\\b').test(T)){out.make=b==='VW'?'Volkswagen':b;break}
+ const lines=T.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ // Feldcodes im Fahrzeugschein: A Kennzeichen, B Erstzulassung, D.1 Marke, D.3 Modell, E FIN – Wert in derselben oder der nächsten Zeile
+ const field=code=>{const re=new RegExp('^\\(?'+code+'\\)?(?:[\\s:]+(.+))?$');for(let i=0;i<lines.length;i++){const m=lines[i].match(re);if(m)return m[1]?m[1].trim():(lines[i+1]||'')}return ''};
+ const toDate=v=>{const m=v.match(/(\d{2})[.,\/](\d{2})[.,\/](\d{4})/);return m&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31?`${m[3]}-${m[2]}-${m[1]}`:''};
+ const isVin=v=>/^[A-HJ-NPR-Z0-9]{17}$/.test(v)&&/\d/.test(v)&&/[A-Z]/.test(v);
+ let v=field('E').replace(/[^A-Z0-9]/g,'');if(isVin(v))out.vin=v;
+ if(!out.vin)for(const line of lines){const m=line.replace(/^\W*[A-Z](\.\d)?\W+(?=\w{3,})/,'').replace(/[^A-Z0-9]/g,'').match(/[A-HJ-NPR-Z0-9]{17}/);if(m&&isVin(m[0])){out.vin=m[0];break}}
+ const b=toDate(field('B'));if(b)out.firstReg=b;
+ else{const dates=[...T.matchAll(/(\d{2})[.,](\d{2})[.,](\d{4})/g)].map(m=>toDate(m[0])).filter(d=>d&&d.slice(0,4)>'1950'&&d<=today()).sort();if(dates.length)out.firstReg=dates[0]}
+ const pa=field('A').match(/^([A-ZÄÖÜ]{1,3})[\s\-]+([A-Z]{1,2})[\s\-]*(\d{1,4}[EH]?)$/);
+ const pl=pa||T.match(/\b([A-ZÄÖÜ]{1,3})[ -]([A-Z]{1,2})[ -]?(\d{1,4}[EH]?)\b/);if(pl)out.plate=`${pl[1]}-${pl[2]} ${pl[3]}`;
+ const d1=field('D\\.?\\s?1');
+ if(d1&&/[A-Z]{2}/.test(d1)&&!/^D\.?\s?\d/.test(d1)){const bb=BRANDS.find(x=>d1.includes(x.toUpperCase()));out.make=bb?(bb==='VW'?'Volkswagen':bb):nice(d1.split(/\s*\(/)[0])}
+ else for(const x of BRANDS)if(new RegExp('\\b'+x.toUpperCase().replace(/[- ]/g,'.?')+'\\b').test(T)){out.make=x==='VW'?'Volkswagen':x;break}
+ const d3=field('D\\.?\\s?3');if(d3&&/[A-Z0-9]{2}/.test(d3)&&!/^D\.?\s?\d/.test(d3))out.model=nice(d3);
  return out}
 
 function fuelSheet(c,f){const isNew=!f;c.fuels=c.fuels||[];f=f||{id:uid(),date:today(),km:null,liters:null,cost:null,full:true};
