@@ -301,7 +301,7 @@ function renderSettings(){
  <div class="sec-t">Zahl am App-Icon</div><div class="card"><div class="row"><div><b>Fällige Punkte am Icon zeigen</b><div class="mut">${!sa?'Geht, sobald die App auf dem Home-Bildschirm liegt.':canBadge?'Das iPhone fragt einmal nach Mitteilungen. Die Zahl aktualisiert sich beim Öffnen der App.':'Dieses Gerät unterstützt das nicht.'}</div></div><button id="bdg" class="${settings.badge?'sec':''}" style="flex:none" ${!canBadge||!sa?'disabled':''}>${settings.badge?'Ausschalten':'Einschalten'}</button></div></div>
  <div class="sec-t">Daten</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu eine Sicherung und leg sie in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Sicherung exportieren</button><button class="sec full" id="imp" style="margin-top:8px">Sicherung importieren</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">Auto-Wartung · Version 1.2.1</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">Auto-Wartung · Version 1.2.2</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -455,7 +455,7 @@ async function photoSheet(c,pid,src){const u=await photoURL(pid);const isPhoto=s
  if(b('d'))b('d').onclick=async()=>{if(!confirm('Bild löschen?'))return;if(isPhoto){c.photos=c.photos.filter(x=>x!==pid);if(c.cover===pid)c.cover=c.photos[0]||null}else c.schein=null;await phDel(pid);await save();refresh()}}
 
 // ================= Start =================
-(async()=>{cars=(await kvGet('cars'))||[];cars.forEach(c=>c.fuels=c.fuels||[]);settings={...settings,...((await kvGet('settings'))||{})};
+(async()=>{cars=(await kvGet('cars'))||[];cars.forEach(c=>{c.fuels=c.fuels||[];if(!c.mig2){if(c.type==='auto'&&!c.tasks.some(t=>/kraftstofffilter/i.test(t.name)))c.tasks.push(mkTask(['Kraftstofffilter',60000,48]));c.mig2=true}});settings={...settings,...((await kvGet('settings'))||{})};
  history.replaceState(view,'');await render();updateBadge();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateBadge();if(!document.querySelector('.sheet'))refresh()}});
  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;
