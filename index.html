@@ -55,7 +55,9 @@ textarea{min-height:70px}
 .sheet{position:fixed;inset:0;background:#0008;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
 .sheet>div{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.5}}@keyframes fade{from{opacity:0}}
-.sheet h3{margin:0 0 4px;font-size:21px}
+.sheet h3{margin:0 44px 4px 0;font-size:21px}
+.x{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--ink);padding:0;font-size:16px;line-height:34px;margin-top:-4px}
+.cp{cursor:pointer}
 .chk{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line);color:var(--ink);font-size:16px;margin:0}.chk:first-child{border-top:0}.chk input{width:22px;height:22px;flex:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--pri)}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
 .hint{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
@@ -69,7 +71,7 @@ nav button svg{width:26px;height:26px}nav button.on{color:var(--pri)}
 </style>
 </head>
 <body>
-<header id="hdr"><button class="link" id="back" style="display:none;font-size:30px;line-height:1;padding:0 8px 4px 0">‹</button><h1 id="title">Übersicht</h1><span id="hdrR"></span></header>
+<header id="hdr"><button class="link" id="back" style="display:none;font-size:17px;padding:6px 10px 6px 0;white-space:nowrap">‹ Zurück</button><h1 id="title">Übersicht</h1><span id="hdrR"></span></header>
 <main id="app"></main>
 <nav id="nav">
  <button data-tab="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Übersicht</button>
@@ -108,20 +110,30 @@ const vIcon=c=>c.type==='moto'?'🏍️':'🚗';
 const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 
 const DEFAULTS={
- auto:[['Ölwechsel + Ölfilter',15000,12],['Inspektion',30000,24],['Luftfilter',30000,24],['Innenraumfilter',15000,12],['Bremsflüssigkeit',null,24],
-  ['Bremsbeläge prüfen',30000,null],['Kraftstofffilter',60000,48],['Zahnriemen',120000,72],['Kühlmittel prüfen',null,24],['Klimaanlage Service',null,24],['Reifen wechseln (Sommer/Winter)',null,6]],
- moto:[['Ölwechsel + Ölfilter',6000,12],['Kette reinigen & schmieren',1000,null],['Kettensatz',20000,null],['Luftfilter',12000,24],['Zündkerzen',12000,24],
-  ['Bremsflüssigkeit',null,24],['Bremsbeläge prüfen',6000,12],['Ventilspiel prüfen',24000,null],['Kühlmittel',null,24],['Reifen prüfen',null,6]]};
-const FUEL_TASKS={benzin:[['Zündkerzen',60000,48]],diesel:[['Glühkerzen',100000,null]]};
+ auto:[['Ölwechsel + Ölfilter',15000,12],['Inspektion',30000,24],['Luftfilter wechseln',30000,24],['Innenraumfilter wechseln',15000,12],['Bremsflüssigkeit wechseln',null,24],
+  ['Bremsbeläge prüfen',30000,null],['Kraftstofffilter wechseln',60000,48],['Zahnriemen wechseln',120000,72],['Kühlmittel prüfen',null,24],['Klimaanlage warten',null,24],['Reifen wechseln (Sommer ↔ Winter)',null,6]],
+ moto:[['Ölwechsel + Ölfilter',6000,12],['Kette reinigen & schmieren',1000,null],['Kettensatz wechseln',20000,null],['Luftfilter wechseln',12000,24],['Zündkerzen wechseln',12000,24],
+  ['Bremsflüssigkeit wechseln',null,24],['Bremsbeläge prüfen',6000,12],['Ventilspiel prüfen',24000,null],['Kühlmittel wechseln',null,24],['Reifen prüfen (Profil & Luftdruck)',null,6]]};
+const FUEL_TASKS={benzin:[['Zündkerzen wechseln',60000,48]],diesel:[['Glühkerzen wechseln',100000,null]]};
+const RENAME={'Luftfilter':'Luftfilter wechseln','Innenraumfilter':'Innenraumfilter wechseln','Bremsflüssigkeit':'Bremsflüssigkeit wechseln','Kraftstofffilter':'Kraftstofffilter wechseln',
+ 'Zahnriemen':'Zahnriemen wechseln','Zündkerzen':'Zündkerzen wechseln','Glühkerzen':'Glühkerzen wechseln','Kettensatz':'Kettensatz wechseln','Kühlmittel':'Kühlmittel wechseln',
+ 'Klimaanlage Service':'Klimaanlage warten','Reifen wechseln (Sommer/Winter)':'Reifen wechseln (Sommer ↔ Winter)','Reifen prüfen':'Reifen prüfen (Profil & Luftdruck)'};
+const TIRE_SWAP=['Reifen wechseln (Sommer ↔ Winter)',null,6],TIRE_CHECK=['Reifen prüfen (Profil & Luftdruck)',null,6];
+// Reifenart gewechselt: passenden Reifen-Punkt umbenennen (Historie bleibt)
+function syncTires(c){const want=c.tireType==='allwetter'?TIRE_CHECK:TIRE_SWAP,other=c.tireType==='allwetter'?/^Reifen wechseln/:/^Reifen prüfen/;
+ const t=c.tasks.find(t=>other.test(t.name));if(t){t.name=want[0];t.km=want[1];t.months=want[2]}else if(!c.tasks.some(t=>t.name===want[0]))c.tasks.push(mkTask(want))}
+function migrate(c){c.fuels=c.fuels||[];
+ if(!c.mig2){if(c.type==='auto'&&!c.tasks.some(t=>/kraftstofffilter/i.test(t.name)))c.tasks.push(mkTask(['Kraftstofffilter wechseln',60000,48]));c.mig2=true}
+ if(!c.mig3){c.tasks.forEach(t=>{if(RENAME[t.name])t.name=RENAME[t.name]});c.mig3=true}}
 const FUELS={benzin:'Benzin',diesel:'Diesel'};
 const mkTask=([name,km,months])=>({id:uid(),name,km,months,lastDate:null,lastKm:null});
 const mkTasks=(type,fuel='benzin')=>[...DEFAULTS[type],...(type==='auto'?FUEL_TASKS[fuel]:[])].map(mkTask);
 // Kraftstoff gewechselt: unbenutzte Zünd-/Glühkerzen entfernen, fehlende Punkte ergänzen, Historie bleibt
 function adaptFuel(c,fuel){const used=new Set(c.services.flatMap(s=>s.taskIds));
- c.tasks=c.tasks.filter(t=>!(['Zündkerzen','Glühkerzen'].includes(t.name)&&!used.has(t.id)));
- for(const d of [...FUEL_TASKS[fuel],['Kraftstofffilter',60000,48]])if(!c.tasks.some(t=>t.name===d[0]))c.tasks.push(mkTask(d))}
+ c.tasks=c.tasks.filter(t=>!(/^(Zünd|Glüh)kerzen/.test(t.name)&&!used.has(t.id)));
+ for(const d of [...FUEL_TASKS[fuel],['Kraftstofffilter wechseln',60000,48]])if(!c.tasks.some(t=>t.name.split(' ')[0]===d[0].split(' ')[0]))c.tasks.push(mkTask(d))}
 const newCar=()=>({id:uid(),type:'auto',name:'',make:'',model:'',plate:'',vin:'',firstReg:'',km:null,kmLog:[],services:[],fuels:[],photos:[],cover:null,schein:null,
- fuel:'benzin',huDate:'',insurer:'',insAmount:null,insFreq:'m',insDate:'',tasks:mkTasks('auto','benzin')});
+ fuel:'benzin',hsn:'',tsn:'',tireType:'wechsel',tireSince:'',tireKm:null,huDate:'',insurer:'',insAmount:null,insFreq:'m',insDate:'',tasks:mkTasks('auto','benzin')});
 
 // ================= Fälligkeit =================
 function kmPerDay(c){const l=c.kmLog.filter(x=>x.km!=null).sort((a,b)=>a.date<b.date?-1:1);if(l.length<2)return null;
@@ -157,10 +169,14 @@ function fuelStats(c){const L=[...(c.fuels||[])].sort((a,b)=>a.km-b.km||(a.date<
  return{per,avg:sumKm?sumL/sumKm*100:null,last:lastFull?per[lastFull.id]:null,sorted:L,
   costPer100:sumKm&&priced.length?(priced.reduce((a,f)=>a+f.cost/f.liters,0)/priced.length)*(sumL/sumKm*100):null}}
 const fuelCost=(c,year)=>(c.fuels||[]).filter(f=>!year||f.date.startsWith(year)).reduce((a,f)=>a+(f.cost||0),0);
+const tireAge=c=>{if(!c.tireSince)return null;const [y,m]=c.tireSince.split('-').map(Number),n=new Date();return (n.getFullYear()-y)*12+(n.getMonth()+1-m)};
+const fmtAge=mo=>{const y=Math.floor(mo/12),m=mo%12;return [y?`${y} J.`:'',m||!y?`${m} Mon.`:''].filter(Boolean).join(' ')};
+const tireText=c=>{const a=tireAge(c);return [c.tireType==='allwetter'?'Allwetter':'Sommer/Winter',c.tireSince?`drauf seit ${fmtHU(c.tireSince)} (${fmtAge(Math.max(0,a))})`:'',c.tireKm!=null&&c.km!=null&&c.km>=c.tireKm?`${fmtKm(c.km-c.tireKm)} gefahren`:''].filter(Boolean).join(' · ')};
 const STL={over:'Überfällig',soon:'Bald',ok:'OK',unk:'Offen'};
 // alle Punkte eines Fahrzeugs: Intervalle + Termine (HU, Versicherung)
 function dueItems(c){const L=c.tasks.map(t=>({kind:'task',c,t,name:t.name,d:due(c,t)}));
  if(c.huDate)L.push({kind:'hu',c,name:'HU / TÜV',d:deadline(endOfMonth(c.huDate.slice(0,7)),fmtHU(c.huDate))});
+ const ta=tireAge(c);if(ta!=null&&ta>=66)L.push({kind:'tire',c,name:'Reifen erneuern',d:{st:ta>=72?'over':'soon',label:`Reifen sind ${fmtAge(ta)} alt (empfohlen: max. 6 Jahre)`,sort:(ta>=72?-1e7:-1e6)-ta}});
  if(c.insDate)L.push({kind:'ins',c,name:'Versicherung'+(c.insurer?` (${c.insurer})`:'')+' – Vertrag/Kündigung',d:deadline(c.insDate,fmtD(c.insDate))});
  return L.sort((a,b)=>a.d.sort-b.d.sort)}
 const isDue=x=>x.d.st==='over'||x.d.st==='soon';
@@ -259,7 +275,9 @@ async function renderCar(c){
   <span class="k">Typ</span><span class="v">${c.type==='moto'?'Motorrad':'Auto · '+FUELS[c.fuel||'benzin']}</span>
   <span class="k">Marke / Modell</span><span class="v">${esc([c.make,c.model].filter(Boolean).join(' '))||'–'}</span>
   <span class="k">Kennzeichen</span><span class="v">${esc(c.plate)||'–'}</span>
-  <span class="k">FIN</span><span class="v">${esc(c.vin)||'–'}</span>
+  <span class="k">FIN</span><span class="v cp" data-cp="${esc(c.vin)}">${esc(c.vin)||'–'}${c.vin?' 📋':''}</span>
+  <span class="k">HSN / TSN</span><span class="v cp" data-cp="${esc([c.hsn,c.tsn].filter(Boolean).join(' '))}">${esc([c.hsn||'–',c.tsn||'–'].join(' / '))}${c.hsn||c.tsn?' 📋':''}</span>
+  <span class="k">Reifen</span><span class="v">${esc(tireText(c))}</span>
   <span class="k">Erstzulassung</span><span class="v">${fmtD(c.firstReg)}</span>
   <span class="k">HU / TÜV</span><span class="v">${fmtHU(c.huDate)}</span>
   <span class="k">Versicherung</span><span class="v">${esc(insText(c))||'–'}</span></div></div>`;
@@ -269,11 +287,12 @@ async function renderCar(c){
  const docs=$('#docs');const docIds=[...(c.schein?[[c.schein,'schein']]:[]),...svcs.flatMap(s=>(s.photos||[]).map(p=>[p,s.id]))];
  for(const [pid,src] of docIds){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,src);docs.appendChild(im)}
  if(!docIds.length)$('#nodocs').style.display='';
- $('#tkm').onclick=()=>kmSheet(c);$('#fuel').onclick=()=>fuelSheet(c);if($('#allf'))$('#allf').onclick=()=>{view={...view,allFuel:true};history.replaceState(view,'');refresh()};
+ $('#tkm').onclick=()=>kmSheet(c);
+ app.querySelectorAll('.cp').forEach(e=>e.onclick=async()=>{const v=e.dataset.cp;if(!v)return;try{await navigator.clipboard.writeText(v);toast(`„${v}“ kopiert`)}catch(err){toast(v)}});$('#fuel').onclick=()=>fuelSheet(c);if($('#allf'))$('#allf').onclick=()=>{view={...view,allFuel:true};history.replaceState(view,'');refresh()};
  app.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>fuelSheet(c,c.fuels.find(f=>f.id===e.dataset.f)));$('#tcost').onclick=()=>go({tab:'hist',f:c.id});$('#svc').onclick=()=>serviceSheet(c);$('#tasks').onclick=()=>tasksSheet(c);
  const addPh=async()=>{const f=await pickFile();if(!f)return;const id=await storePhoto(f);c.photos.push(id);if(!c.cover)c.cover=id;await save();refresh()};
  $('#addph').onclick=addPh;if($('#addph1'))$('#addph1').onclick=addPh;
- app.querySelectorAll('.item[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;if(k==='task')taskSheet(c,c.tasks.find(t=>t.id===e.dataset.t));else deadlineSheet(c,k)});
+ app.querySelectorAll('.item[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;if(k==='task')taskSheet(c,c.tasks.find(t=>t.id===e.dataset.t));else if(k==='tire')carSheet(c);else deadlineSheet(c,k)});
  app.querySelectorAll('.hist').forEach(e=>e.onclick=()=>serviceSheet(c,c.services.find(s=>s.id===e.dataset.s)))}
 function histRow(c,s,showCar){const names=s.taskIds.map(id=>c.tasks.find(t=>t.id===id)?.name).filter(Boolean);
  return `<div class="hist" data-s="${s.id}" data-c="${c.id}"><div class="row"><b style="flex:none">${fmtD(s.date)}</b><span class="mut" style="text-align:right">${fmtKm(s.km)}${s.cost?` · ${fmtEur(s.cost)}`:''}</span></div>
@@ -299,9 +318,9 @@ function renderSettings(){
  const canBadge='setAppBadge' in navigator,sa=isStandalone();
  app.innerHTML=`<div class="sec-t">„Bald fällig“ (gelb) ab</div><div class="card"><div class="row"><div><label style="margin-top:0">Tage vorher</label><input id="sd" inputmode="numeric" value="${settings.soonDays}"></div><div><label style="margin-top:0">km vorher</label><input id="sk" inputmode="numeric" value="${settings.soonKm}"></div></div><div class="mut" style="margin-top:8px">Was zuerst erreicht wird, zählt.</div></div>
  <div class="sec-t">Zahl am App-Icon</div><div class="card"><div class="row"><div><b>Fällige Punkte am Icon zeigen</b><div class="mut">${!sa?'Geht, sobald die App auf dem Home-Bildschirm liegt.':canBadge?'Das iPhone fragt einmal nach Mitteilungen. Die Zahl aktualisiert sich beim Öffnen der App.':'Dieses Gerät unterstützt das nicht.'}</div></div><button id="bdg" class="${settings.badge?'sec':''}" style="flex:none" ${!canBadge||!sa?'disabled':''}>${settings.badge?'Ausschalten':'Einschalten'}</button></div></div>
- <div class="sec-t">Daten</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu eine Sicherung und leg sie in iCloud Drive (Dateien-App).</div>
- <button class="full" id="exp">Sicherung exportieren</button><button class="sec full" id="imp" style="margin-top:8px">Sicherung importieren</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.4.1</div>`;
+ <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
+ <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.5</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -311,11 +330,11 @@ async function exportBackup(){const photos={};for(const c of cars)for(const p of
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}
 function importBackup(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!Array.isArray(d.cars))throw 0;
- if(!confirm(`Sicherung vom ${fmtD(d.date)} laden? Die aktuellen Daten werden ersetzt.`))return;for(const [k,v] of Object.entries(d.photos||{})){if(v){await phSet(k,v);photoCache[k]=v}}
- cars=d.cars;cars.forEach(c=>c.fuels=c.fuels||[]);settings={...settings,...(d.settings||{})};await save();go({tab:'dash'});toast('Sicherung geladen')}catch(e){toast('Datei ist keine gültige Sicherung')}};i.click()}
+ if(!confirm(`Backup vom ${fmtD(d.date)} laden? Die aktuellen Daten werden ersetzt.`))return;for(const [k,v] of Object.entries(d.photos||{})){if(v){await phSet(k,v);photoCache[k]=v}}
+ cars=d.cars;cars.forEach(migrate);settings={...settings,...(d.settings||{})};await save();go({tab:'dash'});toast('Backup geladen')}catch(e){toast('Datei ist kein gültiges Backup')}};i.click()}
 
 // ================= Formulare (Sheets) =================
-function sheet(html){closeSheet();const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div>${html}</div>`;s.onclick=e=>{if(e.target===s)closeSheet()};document.body.appendChild(s);return s}
+function sheet(html){closeSheet();const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div><div style="position:sticky;top:0;height:0;z-index:3;text-align:right"><button class="x" aria-label="Schließen">✕</button></div>${html}</div>`;s.querySelector('.x').onclick=closeSheet;s.onclick=e=>{if(e.target===s)closeSheet()};document.body.appendChild(s);return s}
 function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>s.remove())}
 const val=(s,id)=>s.querySelector('#'+id).value.trim();
 
@@ -332,23 +351,27 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  <div class="row"><div><label>Marke</label><input id="make" value="${esc(c.make)}"></div><div><label>Modell</label><input id="model" value="${esc(c.model)}"></div></div>
  <div class="row"><div><label>Kennzeichen</label><input id="plate" value="${esc(c.plate)}" autocapitalize="characters"></div><div><label>Erstzulassung</label><input id="firstReg" type="date" value="${esc(c.firstReg)}"></div></div>
  <label>FIN (Fahrgestellnummer)</label><input id="vin" value="${esc(c.vin)}" autocapitalize="characters" autocorrect="off" spellcheck="false">
+ <div class="row"><div><label>HSN (Feld 2.1)</label><input id="hsn" value="${esc(c.hsn)}" inputmode="numeric" maxlength="4" placeholder="z. B. 0603"></div><div><label>TSN (Feld 2.2)</label><input id="tsn" value="${esc(c.tsn)}" autocapitalize="characters" maxlength="3" placeholder="z. B. BHJ"></div></div>
  <label>Aktueller Kilometerstand</label><input id="km" inputmode="numeric" value="${c.km??''}">
+ <label>Reifen</label><div class="seg"><button data-ti="wechsel" class="${(c.tireType||'wechsel')==='wechsel'?'on':''}">Sommer / Winter</button><button data-ti="allwetter" class="${c.tireType==='allwetter'?'on':''}">Allwetter</button></div>
+ <div class="row"><div><label>Aktuelle Reifen drauf seit</label><input id="tireSince" type="month" value="${esc(c.tireSince)}"></div><div><label>bei km</label><input id="tireKm" inputmode="numeric" value="${c.tireKm??''}"></div></div>
  <div class="row"><div><label>Nächste HU / TÜV</label><input id="hu" type="month" value="${esc(c.huDate)}"></div><div><label>Versicherung (Name)</label><input id="insurer" value="${esc(c.insurer)}"></div></div>
  <div class="row"><div><label>Beitrag (€)</label><input id="insAmount" inputmode="decimal" value="${c.insAmount!=null?String(c.insAmount).replace('.',','):''}"></div><div><label>Zahlweise</label><select id="insFreq">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${(c.insFreq||'m')===k?'selected':''}>pro ${v}</option>`).join('')}</select></div></div>
  ${isNew?'<div class="mut" style="margin-top:10px">Typische Wartungsintervalle werden automatisch angelegt. Du kannst sie danach anpassen.</div>':''}
  <div class="row" style="margin-top:16px">${isNew?'<button class="sec" id="cancel">Abbrechen</button>':'<button class="del" id="del">Löschen</button>'}<button id="ok">Speichern</button></div>`);
  s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#fuelSeg').style.display=type==='moto'?'none':''});
+ let tire=c.tireType||'wechsel';s.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>{tire=b.dataset.ti;s.querySelectorAll('[data-ti]').forEach(x=>x.classList.toggle('on',x===b))});
  s.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{fuel=b.dataset.fu;s.querySelectorAll('[data-fu]').forEach(x=>x.classList.toggle('on',x===b))});
  s.querySelector('#scan').onclick=()=>scanSchein(s);
  const ta=s.querySelector('#ocrtxt');ta.addEventListener('input',()=>{if(ta.value.length>20)fillFromText(s,ta.value)});
  s.querySelector('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){toast('Zwischenablage ist leer');return}ta.value=t;fillFromText(s,t)}catch(e){ta.focus();toast('Tippe ins Textfeld und wähle „Einfügen“')}};
  s.querySelector('#ok').onclick=async()=>{
-  const fields={name:val(s,'name'),make:val(s,'make'),model:val(s,'model'),plate:val(s,'plate').toUpperCase(),firstReg:val(s,'firstReg'),vin:val(s,'vin').toUpperCase().replace(/\s/g,''),huDate:val(s,'hu'),insurer:val(s,'insurer'),insAmount:num(val(s,'insAmount')),insFreq:s.querySelector('#insFreq').value};
+  const fields={name:val(s,'name'),make:val(s,'make'),model:val(s,'model'),plate:val(s,'plate').toUpperCase(),firstReg:val(s,'firstReg'),vin:val(s,'vin').toUpperCase().replace(/\s/g,''),huDate:val(s,'hu'),insurer:val(s,'insurer'),insAmount:num(val(s,'insAmount')),insFreq:s.querySelector('#insFreq').value,hsn:val(s,'hsn'),tsn:val(s,'tsn').toUpperCase(),tireSince:val(s,'tireSince'),tireKm:num(val(s,'tireKm'))};
   if(!fields.name&&!fields.make){toast('Bitte Name oder Marke eintragen');return}
   if(isNew&&(type!==c.type||fuel!==(c.fuel||'benzin')))c.tasks=mkTasks(type,fuel);
   else if(!isNew&&type==='auto'&&c.type==='auto'&&fuel!==(c.fuel||'benzin')){adaptFuel(c,fuel);toast(fuel==='diesel'?'Glühkerzen und Kraftstofffilter ergänzt':'Zündkerzen und Kraftstofffilter ergänzt')}
   if(type!==c.type){if(isNew){}else if(confirm('Intervalle auf typische Werte für '+(type==='moto'?'Motorrad':'Auto')+' zurücksetzen?')){c.tasks=mkTasks(type,fuel);c.services.forEach(x=>x.taskIds=[])}}
-  c.type=type;c.fuel=fuel;Object.assign(c,fields);
+  c.type=type;c.fuel=fuel;Object.assign(c,fields);if(tire!==(c.tireType||'wechsel')||isNew){c.tireType=tire;if(type==='auto')syncTires(c)}
   const km=num(val(s,'km'));if(km!=null&&km!==c.km){c.km=km;c.kmLog.push({date:today(),km})}
   if(s._scanPhoto){const id=uid();await phSet(id,s._scanPhoto);photoCache[id]=s._scanPhoto;if(c.schein)await phDel(c.schein);c.schein=id}
   if(isNew){cars.push(c);await save();go({tab:'veh',id:c.id});toast('Angelegt! Trag jetzt ein, wann was zuletzt gemacht wurde.')}else{await save();refresh()}};
@@ -380,6 +403,8 @@ function parseSchein(text){const out={};const T=text.toUpperCase();
  const d1=field('D\\.?\\s?1');
  if(d1&&/[A-Z]{2}/.test(d1)&&!/^D\.?\s?\d/.test(d1)){const bb=BRANDS.find(x=>d1.includes(x.toUpperCase()));out.make=bb?(bb==='VW'?'Volkswagen':bb):nice(d1.split(/\s*\(/)[0])}
  else for(const x of BRANDS)if(new RegExp('\\b'+x.toUpperCase().replace(/[- ]/g,'.?')+'\\b').test(T)){out.make=x==='VW'?'Volkswagen':x;break}
+ const h=field('2\\.1').replace(/\s/g,'').match(/^\d{4}/);if(h)out.hsn=h[0];
+ const t2=field('2\\.2').replace(/[^A-Z0-9]/g,'');if(t2.length>=3)out.tsn=t2.slice(0,3);
  const d3=field('D\\.?\\s?3');if(d3&&/[A-Z0-9]{2}/.test(d3)&&!/^D\.?\s?\d/.test(d3))out.model=nice(d3);
  return out}
 
@@ -468,7 +493,7 @@ async function photoSheet(c,pid,src){const u=await photoURL(pid);const isPhoto=s
  if(b('d'))b('d').onclick=async()=>{if(!confirm('Bild löschen?'))return;if(isPhoto){c.photos=c.photos.filter(x=>x!==pid);if(c.cover===pid)c.cover=c.photos[0]||null}else c.schein=null;await phDel(pid);await save();refresh()}}
 
 // ================= Start =================
-(async()=>{cars=(await kvGet('cars'))||[];cars.forEach(c=>{c.fuels=c.fuels||[];if(!c.mig2){if(c.type==='auto'&&!c.tasks.some(t=>/kraftstofffilter/i.test(t.name)))c.tasks.push(mkTask(['Kraftstofffilter',60000,48]));c.mig2=true}});settings={...settings,...((await kvGet('settings'))||{})};
+(async()=>{cars=(await kvGet('cars'))||[];cars.forEach(migrate);settings={...settings,...((await kvGet('settings'))||{})};
  history.replaceState(view,'');await render();updateBadge();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateBadge();if(!document.querySelector('.sheet'))refresh()}});
  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;
