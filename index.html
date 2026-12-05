@@ -336,7 +336,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div class="sec-t">Zurücksetzen</div><div class="card"><button class="del full" id="wipe">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.7</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.8</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -363,17 +363,14 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  const s=sheet(`<h3>${isNew?'Fahrzeug anlegen':'Fahrzeug bearbeiten'}</h3>
  <div class="seg" style="margin:10px 0"><button data-ty="auto" class="${type==='auto'?'on':''}">🚗 Auto</button><button data-ty="moto" class="${type==='moto'?'on':''}">🏍️ Motorrad</button></div>
  <div class="seg" id="fuelSeg" style="margin:0 0 10px;${type==='moto'?'display:none':''}"><button data-fu="benzin" class="${fuel==='benzin'?'on':''}">⛽ Benzin</button><button data-fu="diesel" class="${fuel==='diesel'?'on':''}">⛽ Diesel</button></div>
- <div class="card" style="padding:12px 14px;margin:0"><b>📄 Daten vom Fahrzeugschein übernehmen</b>
- ${OCR_KEY?`<button class="full" id="ocr" style="margin-top:8px">📷 Fahrzeugschein fotografieren</button><div class="mut" style="margin-top:6px">Die Felder werden automatisch ausgefüllt. Zum Auslesen wird das Foto an den Dienst OCR.space geschickt, gespeichert wird es nur auf deinem Handy.</div>`:''}
- <details style="margin-top:8px"${OCR_KEY?'':' open'}><summary class="mut">${OCR_KEY?'Ohne Upload: Text selbst einfügen':'Text vom Fahrzeugschein einfügen'}</summary>
- <div class="mut" style="margin:6px 0 8px">1. Fahrzeugschein-Foto in der <b>Fotos-App</b> öffnen<br>2. Unten rechts auf das <b>Text-Symbol</b> tippen<br>3. Text lange drücken → <b>Alle auswählen</b> → <b>Kopieren</b><br>4. Hier auf <b>Einfügen</b> tippen</div>
- <div class="row"><button class="sec" id="paste">📋 Einfügen</button><button class="sec" id="scan">📷 Foto speichern</button></div>
- <textarea id="ocrtxt" placeholder="…oder Text hier hinein einfügen" style="margin-top:8px;min-height:46px"></textarea></details>
- <div id="scanst" class="mut" style="margin-top:6px"></div></div>
+ <div class="card" style="padding:12px 14px;margin:0"><b>📄 Fahrzeugschein</b>
+ <button class="full" id="ocr" style="margin-top:8px">📷 Fahrzeugschein fotografieren</button>
+ <div class="mut" style="margin-top:6px">Danach siehst du die erkannten Texte als Knöpfe: antippen und auswählen, wo sie hin sollen. Zum Lesen geht das Foto kurz an OCR.space, gespeichert wird es nur auf deinem Handy.</div>
+ <div id="scanst" class="mut" style="margin-top:6px"></div><div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div id="dest" style="margin-top:8px"></div></div>
  <label>Name (z. B. „Mein Golf“)</label><input id="name" value="${esc(c.name)}">
- <div class="row"><div><label>Marke</label><input id="make" value="${esc(c.make)}"></div><div><label>Modell</label><input id="model" value="${esc(c.model)}"></div></div>
- <div class="row"><div><label>Kennzeichen</label><input id="plate" value="${esc(c.plate)}" autocapitalize="characters"></div><div><label>Erstzulassung</label><input id="firstReg" type="date" value="${esc(c.firstReg)}"></div></div>
- <label>FIN (Fahrgestellnummer)</label><input id="vin" value="${esc(c.vin)}" autocapitalize="characters" autocorrect="off" spellcheck="false">
+ <div class="row"><div><label>Marke (D.1)</label><input id="make" value="${esc(c.make)}"></div><div><label>Modell (D.3)</label><input id="model" value="${esc(c.model)}"></div></div>
+ <div class="row"><div><label>Kennzeichen (A)</label><input id="plate" value="${esc(c.plate)}" autocapitalize="characters"></div><div><label>Erstzulassung (B)</label><input id="firstReg" type="date" value="${esc(c.firstReg)}"></div></div>
+ <label>FIN (E)</label><input id="vin" value="${esc(c.vin)}" autocapitalize="characters" autocorrect="off" spellcheck="false">
  <div class="row"><div><label>HSN (Feld 2.1)</label><input id="hsn" value="${esc(c.hsn)}" inputmode="numeric" maxlength="4" placeholder="z. B. 0603"></div><div><label>TSN (Feld 2.2)</label><input id="tsn" value="${esc(c.tsn)}" autocapitalize="characters" maxlength="3" placeholder="z. B. BHJ"></div></div>
  <label>Aktueller Kilometerstand</label><input id="km" inputmode="numeric" value="${c.km??''}">
  <div class="row"><div><label>Nächste HU / TÜV</label><input id="hu" type="month" value="${esc(c.huDate)}"></div><div><label>Versicherung (Name)</label><input id="insurer" value="${esc(c.insurer)}"></div></div>
@@ -382,9 +379,7 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  <div class="row" style="margin-top:16px">${isNew?'<button class="sec" id="cancel">Abbrechen</button>':'<button class="del" id="del">Löschen</button>'}<button id="ok">Speichern</button></div>`);
  s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#fuelSeg').style.display=type==='moto'?'none':''});
  s.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{fuel=b.dataset.fu;s.querySelectorAll('[data-fu]').forEach(x=>x.classList.toggle('on',x===b))});
- s.querySelector('#scan').onclick=()=>scanSchein(s);if(s.querySelector('#ocr'))s.querySelector('#ocr').onclick=()=>ocrSchein(s);
- const ta=s.querySelector('#ocrtxt');ta.addEventListener('input',()=>{if(ta.value.length>20)fillFromText(s,ta.value)});
- s.querySelector('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){toast('Zwischenablage ist leer');return}ta.value=t;fillFromText(s,t)}catch(e){ta.focus();toast('Tippe ins Textfeld und wähle „Einfügen“')}};
+ s.querySelector('#ocr').onclick=()=>ocrSchein(s);
  s.querySelector('#ok').onclick=async()=>{
   const fields={name:val(s,'name'),make:val(s,'make'),model:val(s,'model'),plate:val(s,'plate').toUpperCase(),firstReg:val(s,'firstReg'),vin:val(s,'vin').toUpperCase().replace(/\s/g,''),huDate:val(s,'hu'),insurer:val(s,'insurer'),insAmount:num(val(s,'insAmount')),insFreq:s.querySelector('#insFreq').value,hsn:val(s,'hsn'),tsn:val(s,'tsn').toUpperCase()};
   if(!fields.name&&!fields.make){toast('Bitte Name oder Marke eintragen');return}
@@ -409,11 +404,33 @@ async function ocrSchein(s){const f=await pickFile(false);if(!f)return;const st=
   const r=await fetch('https://api.ocr.space/parse/image',{method:'POST',body:fd});const j=await r.json();
   const text=(j.ParsedResults||[]).map(x=>x.ParsedText||'').join('\n');
   if(!text.trim())throw new Error(Array.isArray(j.ErrorMessage)?j.ErrorMessage.join(' '):(j.ErrorMessage||'leer'));
-  s.querySelector('#ocrtxt').value=text;fillFromText(s,text)}
+  showChips(s,text)}
  catch(e){st.textContent='Das Lesen hat nicht geklappt (Internet nötig). Versuch ein schärferes Foto oder füll die Felder kurz selbst aus. Das Foto wird trotzdem gespeichert.'}
  finally{btn.disabled=false}}
 async function scanSchein(s){const f=await pickFile(false);if(!f)return;const st=s.querySelector('#scanst');
  try{s._scanPhoto=await shrink(f,2200);st.textContent='✅ Foto wird beim Speichern unter „Dokumente“ abgelegt.'}catch(e){st.textContent='Foto konnte nicht geladen werden.'}}
+// Erkannte Textstücke als Knöpfe; antippen -> Ziel-Feld wählen
+const DEST=[['plate','Kennzeichen'],['firstReg','Erstzulassung'],['make','Marke'],['model','Modell'],['vin','FIN'],['hsn','HSN'],['tsn','TSN'],['name','Name']];
+const isCode=t=>/^\(?([A-Z]|[A-Z]\.\d+|\d{1,2}(\.\d+)?|[A-Z]\.\d\.\d)\)?$/i.test(t);
+function showChips(s,text){const seen=new Set(),chips=[];
+ for(const line of text.split(/\r?\n/)){const L=line.trim();if(!L)continue;const parts=[L,...L.split(/\s{2,}|\t/),...L.split(/\s+/)];
+  for(let t of parts){t=t.trim().replace(/^\(?(?:[A-Z]|[A-Z]\.\d|\d\.\d)\)?\s+(?=\S{2,})/,'');if(t.length<2||isCode(t)||seen.has(t))continue;seen.add(t);chips.push(t)}}
+ const box=s.querySelector('#chips');box.innerHTML='';const st=s.querySelector('#scanst');
+ if(!chips.length){st.textContent='Auf dem Foto wurde kein Text erkannt. Versuch ein schärferes Foto mit gutem Licht.';return}
+ // nur eindeutige FIN automatisch eintragen
+ const vin=chips.map(c=>c.replace(/\s/g,'').toUpperCase()).find(c=>/^[A-HJ-NPR-Z0-9]{17}$/.test(c)&&/\d/.test(c)&&/[A-Z]/.test(c));
+ if(vin&&!s.querySelector('#vin').value)s.querySelector('#vin').value=vin;
+ st.innerHTML=`✅ ${chips.length} Textstücke erkannt${vin?' (FIN schon eingetragen)':''}. Tippe auf einen Text und wähle, wo er hin soll:`;
+ chips.slice(0,80).forEach(t=>{const b=document.createElement('button');b.type='button';b.className='sec';b.style.cssText='padding:7px 10px;font-weight:500;font-size:14px';b.textContent=t;b.onclick=()=>pickDest(s,t,b);box.appendChild(b)})}
+function pickDest(s,t,btn){s.querySelectorAll('#chips button').forEach(x=>x.style.outline='');btn.style.outline='2px solid var(--pri)';
+ const d=s.querySelector('#dest');d.innerHTML=`<div class="mut" style="margin-bottom:6px">„${esc(t)}“ einfügen als:</div><div style="display:flex;flex-wrap:wrap;gap:6px">${DEST.map(([k,v])=>`<button type="button" data-d="${k}" style="padding:7px 12px;font-size:14px">${v}</button>`).join('')}</div>`;d.scrollIntoView({block:'nearest',behavior:'smooth'});
+ d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.d,inp=s.querySelector('#'+k);let v=t;
+  if(k==='firstReg'){const m=t.match(/(\d{1,2})[.,\/](\d{1,2})[.,\/](\d{2,4})/);if(!m){toast('Das ist kein Datum');return}let y=m[3].length===2?(+m[3]>40?'19':'20')+m[3]:m[3];v=`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+  else if(k==='vin'||k==='tsn')v=t.replace(/\s/g,'').toUpperCase().slice(0,k==='tsn'?3:17);
+  else if(k==='hsn')v=t.replace(/\D/g,'').slice(0,4);
+  else if(k==='make'||k==='model'||k==='name')v=/^[A-ZÄÖÜ0-9 \-]+$/.test(t)?nice(t):t;
+  else if(k==='plate')v=t.toUpperCase();
+  inp.value=v;inp.style.boxShadow='0 0 0 2px var(--pri)';setTimeout(()=>inp.style.boxShadow='',1200);btn.style.opacity='.45';btn.style.outline='';d.innerHTML='';toast(`${DEST.find(x=>x[0]===k)[1]}: ${v}`)})}
 function fillFromText(s,text){const found=parseSchein(text||'');let n=0;
  for(const [k,v] of Object.entries(found)){const i=s.querySelector('#'+k);if(v&&i){i.value=v;n++}}
  s.querySelector('#scanst').textContent=n?`✅ ${n} Feld(er) ausgefüllt – bitte kurz prüfen.`:'Im Text wurde nichts erkannt. Hast du den ganzen Text kopiert?';
