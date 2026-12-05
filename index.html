@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wartung">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Auto-Wartung</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e7eb;--pri:#0f766e;--priT:#fff;--soft:#e8eef0;--red:#dc2626;--redS:#fee2e2;--amb:#b45309;--ambS:#fef3c7;--grn:#15803d;--grnS:#dcfce7;--unkS:#eef1f4;--tab:#ffffffee;--shadow:0 1px 2px #0000000d,0 1px 8px #0000000a}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f14;--card:#161b22;--ink:#e6edf3;--mut:#8b98a8;--line:#262d36;--pri:#2dd4bf;--priT:#04201c;--soft:#222a33;--red:#f87171;--redS:#3b1518;--amb:#fbbf24;--ambS:#3a2a0a;--grn:#4ade80;--grnS:#0f2e1a;--unkS:#1d242c;--tab:#11161ccc;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;color:var(--ink);padding-top:env(safe-area-inset-top);padding-bottom:calc(env(safe-area-inset-bottom) + 78px);-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:6px;padding:10px 16px 8px;min-height:52px}
+header h1{font-size:28px;letter-spacing:-.02em;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.sub h1{font-size:20px}
+main{padding:0 16px;max-width:680px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.sec-t{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 4px 8px;font-weight:600}
+button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--pri);color:var(--priT);font-weight:600;cursor:pointer}
+button:disabled{opacity:.4}
+button.sec{background:var(--soft);color:var(--ink)} button.del{background:var(--redS);color:var(--red)} button.link{background:none;color:var(--pri);padding:6px 8px}
+button.full{width:100%}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.wrap{flex-wrap:wrap}
+.mut{color:var(--mut);font-size:14px}
+.veh{display:flex;gap:12px;align-items:center;cursor:pointer}
+.thumb{width:76px;height:58px;border-radius:12px;object-fit:cover;background:var(--soft);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px}
+.item{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.item:first-child{border-top:0;padding-top:2px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}.d-over{background:var(--red)}.d-soon{background:var(--amb)}.d-ok{background:var(--grn)}.d-unk{background:var(--mut);opacity:.5}
+.item .t{flex:1;min-width:0}.item b{display:block;font-weight:600}
+.pill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.p-over{background:var(--redS);color:var(--red)}.p-soon{background:var(--ambS);color:var(--amb)}.p-ok{background:var(--grnS);color:var(--grn)}.p-unk{background:var(--unkS);color:var(--mut)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer}
+.tile .big{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.quick button{padding:14px 10px;font-size:15px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 5px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);-webkit-appearance:none;appearance:none}
+input[type=date],input[type=month]{min-height:46px}
+textarea{min-height:70px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}.seg button{flex:1;background:none;color:var(--ink);padding:8px;font-weight:500}.seg button.on{background:var(--card);box-shadow:var(--shadow);font-weight:700}
+.hero{width:100%;height:210px;object-fit:cover;border-radius:16px;margin-bottom:12px;display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv .k{color:var(--mut)}.kv .v{text-align:right;word-break:break-all}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer}
+.sheet{position:fixed;inset:0;background:#0008;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet>div{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}@keyframes fade{from{opacity:0}}
+.sheet h3{margin:0 0 4px;font-size:21px}
+.chk{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line);color:var(--ink);font-size:16px;margin:0}.chk:first-child{border-top:0}.chk input{width:22px;height:22px;flex:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--pri)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.hint{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.hist{padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.hist:first-child{border-top:0;padding-top:2px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--tab);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(env(safe-area-inset-bottom) + 4px)}
+nav button{flex:1;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-size:11px;font-weight:600;border-radius:10px}
+nav button svg{width:26px;height:26px}nav button.on{color:var(--pri)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;font-weight:700;text-align:center;margin-left:6px;vertical-align:2px}
+.status-ok{display:flex;gap:12px;align-items:center}.status-ok .ico{font-size:30px}
+</style>
+</head>
+<body>
+<header id="hdr"><button class="link" id="back" style="display:none;font-size:30px;line-height:1;padding:0 8px 4px 0">‹</button><h1 id="title">Dashboard</h1><span id="hdrR"></span></header>
+<main id="app"></main>
+<nav id="nav">
+ <button data-tab="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+ <button data-tab="veh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Fahrzeuge</button>
+ <button data-tab="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Historie</button>
+ <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
+</nav>
+<div id="toast"></div>
+<script>
+'use strict';
+// ================= Speicher (IndexedDB – bleibt nur auf diesem iPhone) =================
+const DB=new Promise((res,rej)=>{const r=indexedDB.open('autowartung',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(s,m,f)=>{const d=await DB;return new Promise((res,rej)=>{const t=d.transaction(s,m);const q=f(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const kvGet=k=>tx('kv','readonly',s=>s.get(k)),kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
+const phGet=k=>tx('photos','readonly',s=>s.get(k)),phSet=(k,v)=>tx('photos','readwrite',s=>s.put(v,k)),phDel=k=>tx('photos','readwrite',s=>s.delete(k));
+let cars=[],settings={soonDays:30,soonKm:1000,badge:false};
+const save=async()=>{await kvSet('cars',cars);await kvSet('settings',settings);updateBadge()};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+
+// ================= Hilfen =================
+const $=s=>document.querySelector(s),app=$('#app');
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>iso(new Date());
+const fmtD=d=>d?new Date(d+'T12:00').toLocaleDateString('de-DE'):'–';
+const fmtKm=k=>k==null||k===''||isNaN(k)?'–':Math.round(k).toLocaleString('de-DE')+' km';
+const fmtEur=v=>Number(v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const addMonths=(d,m)=>{const x=new Date(d+'T12:00');const day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+Number(m));x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return iso(x)};
+const endOfMonth=ym=>{const [y,m]=ym.split('-').map(Number);return iso(new Date(y,m,0))};
+const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2400)};
+const num=v=>{if(v===''||v==null)return null;let s=String(v).trim().replace(/\s|€/g,'');if(!s)return null;if(/,/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return isNaN(n)?null:n};
+const vName=c=>c.name||[c.make,c.model].filter(Boolean).join(' ')||'Fahrzeug';
+const vIcon=c=>c.type==='moto'?'🏍️':'🚗';
+const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+
+const DEFAULTS={
+ auto:[['Ölwechsel + Ölfilter',15000,12],['Inspektion',30000,24],['Luftfilter',30000,24],['Innenraumfilter',15000,12],['Bremsflüssigkeit',null,24],
+  ['Bremsbeläge prüfen',30000,null],['Zündkerzen',60000,48],['Zahnriemen',120000,72],['Kühlmittel prüfen',null,24],['Klimaanlage Service',null,24],['Reifen wechseln (Sommer/Winter)',null,6]],
+ moto:[['Ölwechsel + Ölfilter',6000,12],['Kette reinigen & schmieren',1000,null],['Kettensatz',20000,null],['Luftfilter',12000,24],['Zündkerzen',12000,24],
+  ['Bremsflüssigkeit',null,24],['Bremsbeläge prüfen',6000,12],['Ventilspiel prüfen',24000,null],['Kühlmittel',null,24],['Reifen prüfen',null,6]]};
+const mkTasks=type=>DEFAULTS[type].map(([name,km,months])=>({id:uid(),name,km,months,lastDate:null,lastKm:null}));
+const newCar=()=>({id:uid(),type:'auto',name:'',make:'',model:'',plate:'',vin:'',firstReg:'',km:null,kmLog:[],services:[],photos:[],cover:null,schein:null,
+ huDate:'',insurer:'',insDate:'',tasks:mkTasks('auto')});
+
+// ================= Fälligkeit =================
+function kmPerDay(c){const l=c.kmLog.filter(x=>x.km!=null).sort((a,b)=>a.date<b.date?-1:1);if(l.length<2)return null;
+ const a=l[0],b=l[l.length-1],d=days(a.date,b.date);return d>=14&&b.km>a.km?(b.km-a.km)/d:null}
+function due(c,t){
+ if(!t.lastDate&&t.lastKm==null)return{st:'unk',label:'Wann zuletzt? Antippen zum Eintragen',sort:9e9};
+ const kmNow=c.km??t.lastKm;
+ const dDate=t.months&&t.lastDate?addMonths(t.lastDate,t.months):null;
+ const dKm=t.km&&t.lastKm!=null?t.lastKm+Number(t.km):null;
+ const daysLeft=dDate?days(today(),dDate):null,kmLeft=dKm!=null&&kmNow!=null?dKm-kmNow:null;
+ const kpd=kmPerDay(c),estDays=kmLeft!=null&&kpd?Math.round(kmLeft/kpd):null;
+ const eff=[daysLeft,estDays].filter(x=>x!=null),minDays=eff.length?Math.min(...eff):null;
+ let st='ok';
+ if((daysLeft!=null&&daysLeft<=0)||(kmLeft!=null&&kmLeft<=0))st='over';
+ else if((daysLeft!=null&&daysLeft<=settings.soonDays)||(kmLeft!=null&&kmLeft<=settings.soonKm))st='soon';
+ const parts=[];
+ if(kmLeft!=null)parts.push(kmLeft<=0?`${fmtKm(-kmLeft)} drüber`:`noch ${fmtKm(kmLeft)}`);
+ if(dDate)parts.push(daysLeft<=0?`fällig seit ${fmtD(dDate)}`:`bis ${fmtD(dDate)}`);
+ if(!parts.length)parts.push('Intervall fehlt');
+ return{st,label:parts.join(' · '),sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+(minDays??(kmLeft!=null?kmLeft/40:9e8))}}
+function deadline(date,shown){if(!date)return null;const d=days(today(),date);
+ const st=d<0?'over':d<=settings.soonDays?'soon':'ok';
+ return{st,label:d<0?`abgelaufen (${shown})`:d===0?`heute (${shown})`:`${shown} · in ${d} Tagen`,sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+d}}
+const fmtHU=v=>v?`${v.slice(5,7)}/${v.slice(0,4)}`:'–';
+const STL={over:'Überfällig',soon:'Bald',ok:'OK',unk:'Offen'};
+// alle Punkte eines Fahrzeugs: Intervalle + Termine (HU, Versicherung)
+function dueItems(c){const L=c.tasks.map(t=>({kind:'task',c,t,name:t.name,d:due(c,t)}));
+ if(c.huDate)L.push({kind:'hu',c,name:'HU / TÜV',d:deadline(endOfMonth(c.huDate.slice(0,7)),fmtHU(c.huDate))});
+ if(c.insDate)L.push({kind:'ins',c,name:'Versicherung'+(c.insurer?` (${c.insurer})`:''),d:deadline(c.insDate,fmtD(c.insDate))});
+ return L.sort((a,b)=>a.d.sort-b.d.sort)}
+const isDue=x=>x.d.st==='over'||x.d.st==='soon';
+const allDue=()=>cars.flatMap(dueItems).filter(isDue).sort((a,b)=>a.d.sort-b.d.sort);
+async function updateBadge(){if(!('setAppBadge' in navigator))return;try{const n=settings.badge?allDue().length:0;n?await navigator.setAppBadge(n):await navigator.clearAppBadge()}catch(e){}}
+
+// ================= Fotos =================
+function shrink(file,max=1400){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));
+ const cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);res(cv.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+const pickFile=(capture)=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';if(capture)i.capture='environment';i.style.display='none';document.body.appendChild(i);i.onchange=()=>{res(i.files[0]);i.remove()};i.click()});
+const photoCache={};async function photoURL(id){if(!id)return null;if(!(id in photoCache))photoCache[id]=await phGet(id);return photoCache[id]}
+async function storePhoto(file,max){const id=uid(),d=await shrink(file,max);await phSet(id,d);photoCache[id]=d;return id}
+const allPhotoIds=c=>[...c.photos,c.schein,...c.services.flatMap(s=>s.photos||[])].filter(Boolean);
+
+// ================= Navigation =================
+let view={tab:'dash'};
+function go(v){view=v;history.pushState(v,'');render()}
+window.onpopstate=e=>{view=e.state||{tab:'dash'};render()};
+$('#back').onclick=()=>history.back();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(view.tab===b.dataset.tab&&!view.id){window.scrollTo({top:0,behavior:'smooth'});return}go({tab:b.dataset.tab})});
+const curCar=()=>cars.find(c=>c.id===view.id);
+function setHeader(title,sub,right=''){$('#title').textContent=title;$('#hdr').className=sub?'sub':'';$('#back').style.display=sub?'':'none';$('#hdrR').innerHTML=right}
+
+async function render(keepScroll){
+ const y=window.scrollY;closeSheet();
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===view.tab));
+ if(view.id){const c=curCar();if(c)await renderCar(c);else{view={tab:view.tab};await render();return}}
+ else await({dash:renderDash,veh:renderVehicles,hist:renderHistory,set:renderSettings})[view.tab]();
+ window.scrollTo(0,keepScroll?y:0)}
+const refresh=()=>render(true);
+
+// ---------- Dashboard ----------
+async function renderDash(){
+ setHeader('Dashboard');
+ if(!cars.length){app.innerHTML=`<div class="empty"><div style="font-size:60px">🚗</div><p style="font-size:17px;color:var(--ink)"><b>Willkommen!</b></p><p>Leg dein erstes Fahrzeug an. Am schnellsten mit einem Foto vom Fahrzeugschein.</p><button id="add">Fahrzeug anlegen</button></div>${installHint()}`;$('#add').onclick=()=>carSheet();return}
+ const items=allDue();let h='';
+ h+=`<div class="sec-t">Was steht an</div><div class="card">`;
+ if(!items.length)h+=`<div class="status-ok"><span class="ico">✅</span><div><b>Alles im grünen Bereich</b><div class="mut">In den nächsten ${settings.soonDays} Tagen bzw. ${fmtKm(settings.soonKm)} ist nichts fällig.</div></div></div>`;
+ for(const x of items)h+=`<div class="item" data-c="${x.c.id}"><span class="dot d-${x.d.st}"></span><div class="t"><b>${esc(x.name)}</b><div class="mut">${vIcon(x.c)} ${esc(vName(x.c))} · ${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
+ const open=cars.reduce((n,c)=>n+c.tasks.filter(t=>!t.lastDate&&t.lastKm==null).length,0);
+ if(open)h+=`<div class="mut" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">ℹ️ Bei ${open} Punkt(en) fehlt noch „zuletzt gemacht“. Im Fahrzeug antippen und eintragen, dann rechnet die App sie mit.</div>`;
+ h+=`</div><div class="quick"><button id="qs">🔧 Service eintragen</button><button class="sec" id="qk">📍 km eintragen</button></div>`;
+ const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0),0);
+ h+=`<div class="tiles"><div class="tile" id="tcost"><div class="mut">Kosten ${year}</div><div class="big">${fmtEur(cost)}</div></div><div class="tile" id="tveh"><div class="mut">Fahrzeuge</div><div class="big">${cars.length}</div></div></div>`;
+ h+=`<div class="sec-t">Kilometerstand</div>`;
+ for(const c of cars){const img=await photoURL(c.cover);const last=c.kmLog.length?c.kmLog.reduce((a,b)=>a.date>b.date?a:b).date:null;
+  h+=`<div class="card veh" data-c="${c.id}">${img?`<img class="thumb" src="${img}">`:`<div class="thumb">${vIcon(c)}</div>`}<div style="flex:1;min-width:0"><b>${esc(vName(c))}</b><div style="font-size:20px;font-weight:700">${fmtKm(c.km)}</div><div class="mut">${last?'Stand vom '+fmtD(last):'noch kein Stand'}</div></div><button class="sec" data-km="${c.id}" style="flex:none">km</button></div>`}
+ h+=installHint();
+ app.innerHTML=h;
+ app.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>go({tab:'veh',id:e.dataset.c}));
+ app.querySelectorAll('[data-km]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();kmSheet(cars.find(c=>c.id===e.dataset.km))});
+ $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));
+ $('#tcost').onclick=()=>go({tab:'hist'});$('#tveh').onclick=()=>go({tab:'veh'})}
+function chooseCar(fn){if(cars.length===1)return fn(cars[0]);
+ const s=sheet(`<h3>Welches Fahrzeug?</h3><div class="card" style="padding:4px 12px;margin-top:10px">${cars.map(c=>`<div class="item" data-c="${c.id}"><span style="font-size:24px">${vIcon(c)}</span><div class="t"><b>${esc(vName(c))}</b><div class="mut">${esc(c.plate)||'&nbsp;'}</div></div></div>`).join('')}</div>`);
+ s.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>fn(cars.find(c=>c.id===e.dataset.c)))}
+function installHint(){return isStandalone()?'':`<div class="hint" style="margin-top:14px">📲 <b>Als App installieren:</b> In Safari auf <b>Teilen</b> tippen (Viereck mit Pfeil) → <b>Zum Home-Bildschirm</b>. Danach die App immer über das Icon öffnen, dort liegen deine Daten.</div>`}
+
+// ---------- Fahrzeuge ----------
+async function renderVehicles(){
+ setHeader('Fahrzeuge',false,'<button class="link" id="addTop" style="font-size:30px;line-height:1">+</button>');
+ $('#addTop').onclick=()=>carSheet();
+ if(!cars.length){app.innerHTML=`<div class="empty"><div style="font-size:54px">🚗 🏍️</div><p>Noch kein Fahrzeug angelegt.</p><button id="add">Fahrzeug anlegen</button></div>`;$('#add').onclick=()=>carSheet();return}
+ let h='<div style="height:4px"></div>';
+ for(const c of cars){const L=dueItems(c);const top=L.find(x=>x.d.st!=='unk');const img=await photoURL(c.cover);const nDue=L.filter(isDue).length;
+  h+=`<div class="card veh" data-c="${c.id}">${img?`<img class="thumb" src="${img}">`:`<div class="thumb">${vIcon(c)}</div>`}<div style="flex:1;min-width:0"><b>${esc(vName(c))}</b>${nDue?`<span class="badge">${nDue}</span>`:''}<div class="mut">${esc([c.plate,fmtKm(c.km)].filter(Boolean).join(' · '))}</div>
+  ${top?`<div style="margin-top:5px"><span class="pill p-${top.d.st}">${STL[top.d.st]}: ${esc(top.name)}</span></div>`:''}</div><span class="mut" style="font-size:22px">›</span></div>`}
+ h+=`<button class="full" id="add">+ Fahrzeug anlegen</button>`;
+ app.innerHTML=h;app.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>go({tab:'veh',id:e.dataset.c}));$('#add').onclick=()=>carSheet()}
+
+async function renderCar(c){
+ setHeader(vName(c),true,'<button class="link" id="ed">Bearbeiten</button>');$('#ed').onclick=()=>carSheet(c);
+ const hero=await photoURL(c.cover);const list=dueItems(c);
+ const cost=c.services.reduce((a,x)=>a+(x.cost||0),0);
+ let h=hero?`<img class="hero" src="${hero}">`:`<div class="card" style="text-align:center;padding:22px"><div style="font-size:46px">${vIcon(c)}</div><button class="sec" id="addph1" style="margin-top:8px">Foto hinzufügen</button></div>`;
+ h+=`<div class="tiles"><div class="tile" id="tkm"><div class="mut">Kilometerstand</div><div class="big">${fmtKm(c.km)}</div><div class="mut" style="color:var(--pri)">antippen zum Ändern</div></div><div class="tile" id="tcost"><div class="mut">Kosten gesamt</div><div class="big">${fmtEur(cost)}</div><div class="mut">${c.services.length} Service(s)</div></div></div>`;
+ h+=`<div class="sec-t">Wartung & Termine</div><div class="card"><div>`;
+ for(const x of list)h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}"><span class="dot d-${x.d.st}"></span><div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
+ if(!c.huDate)h+=`<div class="item" data-k="hu"><span class="dot d-unk"></span><div class="t"><b>HU / TÜV</b><div class="mut">Nächsten Termin eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
+ if(!c.insDate)h+=`<div class="item" data-k="ins"><span class="dot d-unk"></span><div class="t"><b>Versicherung</b><div class="mut">Fälligkeit eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
+ h+=`</div><div class="row wrap" style="margin-top:12px"><button id="svc">+ Service eintragen</button><button class="sec" id="tasks">Intervalle verwalten</button></div></div>`;
+ h+=`<div class="sec-t">Service-Historie</div><div class="card"><div>`;
+ const svcs=[...c.services].sort((a,b)=>a.date<b.date?1:-1);
+ if(!svcs.length)h+=`<div class="mut">Noch nichts eingetragen.</div>`;
+ for(const s of svcs)h+=histRow(c,s,false);
+ h+=`</div></div><div class="sec-t">Fotos</div><div class="card"><div class="gallery" id="gal"></div><button class="sec full" id="addph" style="margin-top:10px">+ Foto hinzufügen</button></div>`;
+ h+=`<div class="sec-t">Rechnungen & Dokumente</div><div class="card"><div class="gallery" id="docs"></div><div class="mut" id="nodocs" style="display:none">Rechnungsfotos hängst du beim Service-Eintrag an. Der Fahrzeugschein landet hier automatisch.</div></div>`;
+ h+=`<div class="sec-t">Fahrzeugdaten</div><div class="card"><div class="kv">
+  <span class="k">Typ</span><span class="v">${c.type==='moto'?'Motorrad':'Auto'}</span>
+  <span class="k">Marke / Modell</span><span class="v">${esc([c.make,c.model].filter(Boolean).join(' '))||'–'}</span>
+  <span class="k">Kennzeichen</span><span class="v">${esc(c.plate)||'–'}</span>
+  <span class="k">FIN</span><span class="v">${esc(c.vin)||'–'}</span>
+  <span class="k">Erstzulassung</span><span class="v">${fmtD(c.firstReg)}</span>
+  <span class="k">HU / TÜV</span><span class="v">${fmtHU(c.huDate)}</span>
+  <span class="k">Versicherung</span><span class="v">${esc([c.insurer,c.insDate&&fmtD(c.insDate)].filter(Boolean).join(' · '))||'–'}</span></div></div>`;
+ app.innerHTML=h;
+ const gal=$('#gal');for(const pid of c.photos){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,'photo');gal.appendChild(im)}
+ if(!c.photos.length)gal.style.display='none';
+ const docs=$('#docs');const docIds=[...(c.schein?[[c.schein,'schein']]:[]),...svcs.flatMap(s=>(s.photos||[]).map(p=>[p,s.id]))];
+ for(const [pid,src] of docIds){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,src);docs.appendChild(im)}
+ if(!docIds.length)$('#nodocs').style.display='';
+ $('#tkm').onclick=()=>kmSheet(c);$('#tcost').onclick=()=>go({tab:'hist',f:c.id});$('#svc').onclick=()=>serviceSheet(c);$('#tasks').onclick=()=>tasksSheet(c);
+ const addPh=async()=>{const f=await pickFile();if(!f)return;const id=await storePhoto(f);c.photos.push(id);if(!c.cover)c.cover=id;await save();refresh()};
+ $('#addph').onclick=addPh;if($('#addph1'))$('#addph1').onclick=addPh;
+ app.querySelectorAll('.item[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;if(k==='task')taskSheet(c,c.tasks.find(t=>t.id===e.dataset.t));else deadlineSheet(c,k)});
+ app.querySelectorAll('.hist').forEach(e=>e.onclick=()=>serviceSheet(c,c.services.find(s=>s.id===e.dataset.s)))}
+function histRow(c,s,showCar){const names=s.taskIds.map(id=>c.tasks.find(t=>t.id===id)?.name).filter(Boolean);
+ return `<div class="hist" data-s="${s.id}" data-c="${c.id}"><div class="row"><b style="flex:none">${fmtD(s.date)}</b><span class="mut" style="text-align:right">${fmtKm(s.km)}${s.cost?` · ${fmtEur(s.cost)}`:''}</span></div>
+ ${showCar?`<div class="mut">${vIcon(c)} ${esc(vName(c))}</div>`:''}<div>${esc(names.join(', '))||'<span class="mut">–</span>'}</div>${s.note?`<div class="mut">${esc(s.note)}</div>`:''}${(s.photos||[]).length?`<div class="mut">📎 ${s.photos.length} Beleg(e)</div>`:''}</div>`}
+
+// ---------- Historie ----------
+function renderHistory(){
+ setHeader('Historie');const f=view.f&&cars.some(c=>c.id===view.f)?view.f:'all';
+ const rows=cars.filter(c=>f==='all'||f===c.id).flatMap(c=>c.services.map(s=>({c,s}))).sort((a,b)=>a.s.date<b.s.date?1:-1);
+ let h='';
+ if(cars.length>1)h+=`<select id="flt" style="margin:4px 0 4px">${['<option value="all">Alle Fahrzeuge</option>',...cars.map(c=>`<option value="${c.id}" ${f===c.id?'selected':''}>${esc(vName(c))}</option>`)].join('')}</select>`;
+ if(!rows.length){app.innerHTML=h+`<div class="empty"><div style="font-size:50px">🔧</div><p>Noch keine Services eingetragen.</p>${cars.length?'<button id="qs">Service eintragen</button>':''}</div>`;bindFlt();if($('#qs'))$('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));return}
+ const byYear={};rows.forEach(r=>{const y=r.s.date.slice(0,4);byYear[y]=(byYear[y]||0)+(r.s.cost||0)});
+ let year=null;
+ for(const {c,s} of rows){const y=s.date.slice(0,4);if(y!==year){if(year)h+='</div>';year=y;h+=`<div class="sec-t row"><span>${y}</span><span style="text-align:right">${fmtEur(byYear[y])}</span></div><div class="card">`}h+=histRow(c,s,cars.length>1&&f==='all')}
+ h+='</div>';app.innerHTML=h;bindFlt();
+ app.querySelectorAll('.hist').forEach(e=>e.onclick=()=>{const c=cars.find(x=>x.id===e.dataset.c);serviceSheet(c,c.services.find(s=>s.id===e.dataset.s))})}
+function bindFlt(){const s=$('#flt');if(s)s.onchange=()=>{view={...view,f:s.value};history.replaceState(view,'');renderHistory()}}
+
+// ---------- Einstellungen ----------
+function renderSettings(){
+ setHeader('Einstellungen');
+ const canBadge='setAppBadge' in navigator,sa=isStandalone();
+ app.innerHTML=`<div class="sec-t">„Bald fällig“ (gelb) ab</div><div class="card"><div class="row"><div><label style="margin-top:0">Tage vorher</label><input id="sd" inputmode="numeric" value="${settings.soonDays}"></div><div><label style="margin-top:0">km vorher</label><input id="sk" inputmode="numeric" value="${settings.soonKm}"></div></div><div class="mut" style="margin-top:8px">Was zuerst erreicht wird, zählt.</div></div>
+ <div class="sec-t">Zahl am App-Icon</div><div class="card"><div class="row"><div><b>Fällige Punkte am Icon zeigen</b><div class="mut">${!sa?'Geht, sobald die App auf dem Home-Bildschirm liegt.':canBadge?'Das iPhone fragt einmal nach Mitteilungen. Die Zahl aktualisiert sich beim Öffnen der App.':'Dieses Gerät unterstützt das nicht.'}</div></div><button id="bdg" class="${settings.badge?'sec':''}" style="flex:none" ${!canBadge||!sa?'disabled':''}>${settings.badge?'Ausschalten':'Einschalten'}</button></div></div>
+ <div class="sec-t">Daten</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu eine Sicherung und leg sie in iCloud Drive (Dateien-App).</div>
+ <button class="full" id="exp">Sicherung exportieren</button><button class="sec full" id="imp" style="margin-top:8px">Sicherung importieren</button></div>
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">Auto-Wartung · Version 1.0</div>`;
+ const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
+ $('#sd').onchange=saveS;$('#sk').onchange=saveS;
+ $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
+ $('#exp').onclick=exportBackup;$('#imp').onclick=importBackup}
+async function exportBackup(){const photos={};for(const c of cars)for(const p of allPhotoIds(c))photos[p]=await phGet(p);
+ const file=new File([JSON.stringify({app:'auto-wartung',v:1,date:today(),cars,settings,photos})],`auto-wartung-${today()}.json`,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}
+function importBackup(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!Array.isArray(d.cars))throw 0;
+ if(!confirm(`Sicherung vom ${fmtD(d.date)} laden? Die aktuellen Daten werden ersetzt.`))return;for(const [k,v] of Object.entries(d.photos||{})){if(v){await phSet(k,v);photoCache[k]=v}}
+ cars=d.cars;settings={...settings,...(d.settings||{})};await save();go({tab:'dash'});toast('Sicherung geladen')}catch(e){toast('Datei ist keine gültige Sicherung')}};i.click()}
+
+// ================= Formulare (Sheets) =================
+function sheet(html){closeSheet();const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div>${html}</div>`;s.onclick=e=>{if(e.target===s)closeSheet()};document.body.appendChild(s);return s}
+function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>s.remove())}
+const val=(s,id)=>s.querySelector('#'+id).value.trim();
+
+function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type;
+ const s=sheet(`<h3>${isNew?'Fahrzeug anlegen':'Fahrzeug bearbeiten'}</h3>
+ <div class="seg" style="margin:10px 0"><button data-ty="auto" class="${type==='auto'?'on':''}">🚗 Auto</button><button data-ty="moto" class="${type==='moto'?'on':''}">🏍️ Motorrad</button></div>
+ <button class="sec full" id="scan">📄 Fahrzeugschein fotografieren &amp; einlesen</button><div id="scanst" class="mut" style="margin-top:6px"></div>
+ <label>Name (z. B. „Mein Golf“)</label><input id="name" value="${esc(c.name)}">
+ <div class="row"><div><label>Marke</label><input id="make" value="${esc(c.make)}"></div><div><label>Modell</label><input id="model" value="${esc(c.model)}"></div></div>
+ <div class="row"><div><label>Kennzeichen</label><input id="plate" value="${esc(c.plate)}" autocapitalize="characters"></div><div><label>Erstzulassung</label><input id="firstReg" type="date" value="${esc(c.firstReg)}"></div></div>
+ <label>FIN (Fahrgestellnummer)</label><input id="vin" value="${esc(c.vin)}" autocapitalize="characters" autocorrect="off" spellcheck="false">
+ <label>Aktueller Kilometerstand</label><input id="km" inputmode="numeric" value="${c.km??''}">
+ <div class="row"><div><label>Nächste HU / TÜV</label><input id="hu" type="month" value="${esc(c.huDate)}"></div><div><label>Versicherung fällig</label><input id="insDate" type="date" value="${esc(c.insDate)}"></div></div>
+ <label>Versicherung (Name)</label><input id="insurer" value="${esc(c.insurer)}">
+ ${isNew?'<div class="mut" style="margin-top:10px">Typische Wartungsintervalle werden automatisch angelegt. Du kannst sie danach anpassen.</div>':''}
+ <div class="row" style="margin-top:16px">${isNew?'<button class="sec" id="cancel">Abbrechen</button>':'<button class="del" id="del">Löschen</button>'}<button id="ok">Speichern</button></div>`);
+ s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b))});
+ s.querySelector('#scan').onclick=()=>scanSchein(s);
+ s.querySelector('#ok').onclick=async()=>{
+  const fields={name:val(s,'name'),make:val(s,'make'),model:val(s,'model'),plate:val(s,'plate').toUpperCase(),firstReg:val(s,'firstReg'),vin:val(s,'vin').toUpperCase().replace(/\s/g,''),huDate:val(s,'hu'),insDate:val(s,'insDate'),insurer:val(s,'insurer')};
+  if(!fields.name&&!fields.make){toast('Bitte Name oder Marke eintragen');return}
+  if(type!==c.type){if(isNew)c.tasks=mkTasks(type);else if(confirm('Intervalle auf typische Werte für '+(type==='moto'?'Motorrad':'Auto')+' zurücksetzen?')){c.tasks=mkTasks(type);c.services.forEach(x=>x.taskIds=[])}}
+  c.type=type;Object.assign(c,fields);
+  const km=num(val(s,'km'));if(km!=null&&km!==c.km){c.km=km;c.kmLog.push({date:today(),km})}
+  if(s._scanPhoto){const id=uid();await phSet(id,s._scanPhoto);photoCache[id]=s._scanPhoto;if(c.schein)await phDel(c.schein);c.schein=id}
+  if(isNew){cars.push(c);await save();go({tab:'veh',id:c.id});toast('Angelegt! Trag jetzt ein, wann was zuletzt gemacht wurde.')}else{await save();refresh()}};
+ if(isNew)s.querySelector('#cancel').onclick=closeSheet;
+ else s.querySelector('#del').onclick=async()=>{if(!confirm(`„${vName(c)}“ mit allen Einträgen und Fotos löschen?`))return;
+  for(const p of allPhotoIds(c))await phDel(p);cars=cars.filter(x=>x!==c);await save();go({tab:'veh'})}}
+
+// ---------- Fahrzeugschein-Texterkennung ----------
+let tessLoad=null;
+async function scanSchein(s){const f=await pickFile(true);if(!f)return;const st=s.querySelector('#scanst');
+ st.textContent='⏳ Wird gelesen … beim ersten Mal 20–40 Sekunden.';
+ try{const data=await shrink(f,2200);s._scanPhoto=data;
+  tessLoad=tessLoad||new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>{tessLoad=null;rej()};document.head.appendChild(sc)});
+  await tessLoad;const r=await Tesseract.recognize(data,'deu');const found=parseSchein(r.data.text);let n=0;
+  for(const [k,v] of Object.entries(found)){const i=s.querySelector('#'+k);if(v&&i&&!i.value){i.value=v;n++}}
+  st.textContent=n?`✅ ${n} Feld(er) erkannt – bitte kurz prüfen. Das Foto wird unter „Dokumente“ gespeichert.`:'Nichts sicher erkannt. Das Foto wird trotzdem gespeichert, bitte die Felder kurz selbst ausfüllen.'}
+ catch(e){st.textContent=s._scanPhoto?'Einlesen hat nicht geklappt (Internet nötig). Das Foto wird trotzdem gespeichert.':'Foto konnte nicht geladen werden.'}}
+const BRANDS=['Volkswagen','VW','Audi','BMW','Mercedes-Benz','Mercedes','Opel','Ford','Skoda','Seat','Cupra','Toyota','Renault','Peugeot','Citroen','Fiat','Hyundai','Kia','Mazda','Nissan','Honda','Volvo','Dacia','Mini','Porsche','Tesla','Suzuki','Mitsubishi','Smart','Jeep','Land Rover','Alfa Romeo','Subaru','Lexus','Polestar','Yamaha','Kawasaki','KTM','Ducati','Triumph','Harley-Davidson','Aprilia','Husqvarna','Vespa','Piaggio','Royal Enfield','MV Agusta','Benelli'];
+function parseSchein(text){const out={};const T=text.toUpperCase();
+ // FIN: 17 Zeichen ohne I, O, Q (Leerzeichen innerhalb einer Zeile werden ignoriert)
+ for(const line of T.split('\n')){const m=line.replace(/^\W*[A-Z](\.\d)?\W+(?=\w{3,})/,'').replace(/[^A-Z0-9]/g,'').match(/[A-HJ-NPR-Z0-9]{17}/);if(m&&/\d/.test(m[0])&&/[A-Z]/.test(m[0])){out.vin=m[0];break}}
+ const dates=[...T.matchAll(/(\d{2})[.,](\d{2})[.,](\d{4})/g)].map(([_,d,m,y])=>({d:+d,m:+m,y:+y,s:`${y}-${m}-${d}`})).filter(x=>x.m>=1&&x.m<=12&&x.d>=1&&x.d<=31&&x.y>1950&&x.y<=new Date().getFullYear());
+ if(dates.length){dates.sort((a,b)=>a.s<b.s?-1:1);out.firstReg=dates[0].s}
+ const pl=T.match(/\b([A-ZÄÖÜ]{1,3})[ -]([A-Z]{1,2})[ -]?(\d{1,4}[EH]?)\b/);if(pl)out.plate=`${pl[1]}-${pl[2]} ${pl[3]}`;
+ for(const b of BRANDS)if(new RegExp('\\b'+b.toUpperCase().replace(/[- ]/g,'.?')+'\\b').test(T)){out.make=b==='VW'?'Volkswagen':b;break}
+ return out}
+
+function kmSheet(c){const s=sheet(`<h3>Kilometerstand</h3><div class="mut">${vIcon(c)} ${esc(vName(c))} · bisher ${fmtKm(c.km)}</div><label>Aktueller Stand</label><input id="km" inputmode="numeric" placeholder="${c.km??''}"><button id="ok" class="full" style="margin-top:14px">Speichern</button>`);
+ setTimeout(()=>s.querySelector('#km').focus(),250);
+ s.querySelector('#ok').onclick=async()=>{const km=num(val(s,'km'));if(km==null){toast('Bitte eine Zahl eingeben');return}
+  if(c.km!=null&&km<c.km&&!confirm(`Neuer Stand ist kleiner als vorher (${fmtKm(c.km)}). Trotzdem speichern?`))return;
+  c.km=km;c.kmLog.push({date:today(),km});await save();refresh();toast('Kilometerstand gespeichert')}}
+
+function serviceSheet(c,sv,preTask){const isNew=!sv;sv=sv||{id:uid(),date:today(),km:c.km,taskIds:preTask?[preTask]:[],note:'',cost:null,photos:[]};sv.photos=sv.photos||[];
+ let photos=[...sv.photos];const added=[];
+ const s=sheet(`<h3>${isNew?'Service eintragen':'Service bearbeiten'}</h3><div class="mut">${vIcon(c)} ${esc(vName(c))}</div>
+ <div class="row"><div><label>Datum</label><input id="date" type="date" value="${sv.date}"></div><div><label>Kilometerstand</label><input id="km" inputmode="numeric" value="${sv.km??''}"></div></div>
+ <label>Was wurde gemacht?</label><div class="card" style="padding:2px 12px;margin:0">${c.tasks.map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${sv.taskIds.includes(t.id)?'checked':''}>${esc(t.name)}</label>`).join('')}</div>
+ <label>Notiz (Werkstatt, Teile, Öl-Sorte …)</label><textarea id="note">${esc(sv.note)}</textarea>
+ <label>Kosten (€)</label><input id="cost" inputmode="decimal" value="${sv.cost!=null?String(sv.cost).replace('.',','):''}">
+ <label>Rechnung / Belege</label><div class="gallery" id="rg"></div><button class="sec full" id="addr" style="margin-top:8px">📎 Rechnung fotografieren</button>
+ <div class="row" style="margin-top:16px">${isNew?'<button class="sec" id="cancel">Abbrechen</button>':'<button class="del" id="del">Löschen</button>'}<button id="ok">Speichern</button></div>`);
+ const drawR=async()=>{const g=s.querySelector('#rg');g.innerHTML='';for(const p of photos){const im=new Image();im.src=await photoURL(p);im.onclick=()=>{if(confirm('Beleg entfernen?')){photos=photos.filter(x=>x!==p);drawR()}};g.appendChild(im)}};drawR();
+ s.querySelector('#addr').onclick=async()=>{const f=await pickFile();if(!f)return;const id=await storePhoto(f,1800);photos.push(id);added.push(id);drawR()};
+ s.querySelector('#ok').onclick=async()=>{const ids=[...s.querySelectorAll('.chk input:checked')].map(i=>i.value);const note=val(s,'note');
+  if(!ids.length&&!note){toast('Bitte mindestens einen Punkt anhaken');return}
+  sv.taskIds=ids;sv.date=val(s,'date')||today();sv.km=num(val(s,'km'));sv.note=note;sv.cost=num(val(s,'cost'));
+  for(const p of sv.photos.filter(p=>!photos.includes(p)))await phDel(p);for(const p of added.filter(p=>!photos.includes(p)))await phDel(p);sv.photos=photos;
+  if(isNew)c.services.push(sv);recompute(c);
+  if(sv.km!=null){c.kmLog.push({date:sv.date,km:sv.km});if(c.km==null||sv.km>c.km)c.km=sv.km}
+  await save();refresh();toast('Service gespeichert')};
+ if(isNew)s.querySelector('#cancel').onclick=async()=>{for(const p of added)await phDel(p);closeSheet()};
+ else s.querySelector('#del').onclick=async()=>{if(!confirm('Diesen Eintrag löschen?'))return;for(const p of [...sv.photos,...added])await phDel(p);c.services=c.services.filter(x=>x!==sv);recompute(c);await save();refresh()}}
+// „Zuletzt gemacht“ je Intervall aus der Historie ableiten; eine von Hand eingetragene, neuere Angabe bleibt stehen
+function recompute(c){for(const t of c.tasks){const hs=c.services.filter(s=>s.taskIds.includes(t.id)).sort((a,b)=>a.date<b.date?1:-1)[0];
+ if(hs&&(t.fromSvc||!t.lastDate||hs.date>=t.lastDate)){t.lastDate=hs.date;t.lastKm=hs.km;t.fromSvc=true}
+ else if(!hs&&t.fromSvc){t.lastDate=null;t.lastKm=null;t.fromSvc=false}}}
+
+function taskSheet(c,t){const d=due(c,t);
+ const s=sheet(`<h3>${esc(t.name)}</h3><div style="margin:6px 0 2px"><span class="pill p-${d.st}">${STL[d.st]}</span> <span class="mut">${d.st==='unk'?'Noch nicht bekannt, wann zuletzt gemacht':esc(d.label)}</span></div>
+ <button class="full" id="done" style="margin-top:12px">✔︎ Erledigt – Service eintragen</button>
+ <label>Zuletzt gemacht am</label><div class="row"><input id="ld" type="date" value="${t.lastDate||''}"><input id="lk" inputmode="numeric" placeholder="bei km" value="${t.lastKm??''}"></div>
+ <div class="row"><div><label>Alle … km</label><input id="ik" inputmode="numeric" value="${t.km??''}"></div><div><label>Alle … Monate</label><input id="im" inputmode="numeric" value="${t.months??''}"></div></div>
+ <div class="mut" style="margin-top:6px">Ein Feld leer lassen, wenn es nur nach Zeit oder nur nach km geht. Fällig ist, was zuerst erreicht wird.</div>
+ <label>Name</label><input id="nm" value="${esc(t.name)}">
+ <div class="row" style="margin-top:16px"><button class="del" id="del">Entfernen</button><button id="ok">Speichern</button></div>`);
+ s.querySelector('#done').onclick=()=>serviceSheet(c,null,t.id);
+ s.querySelector('#ok').onclick=async()=>{const nm=val(s,'nm');if(nm)t.name=nm;const ld=val(s,'ld')||null,lk=num(val(s,'lk'));
+  if(ld!==t.lastDate||lk!==t.lastKm)t.fromSvc=false;t.lastDate=ld;t.lastKm=lk;t.km=num(val(s,'ik'));t.months=num(val(s,'im'));
+  if(lk!=null&&(c.km==null||lk>c.km))c.km=lk;await save();refresh()};
+ s.querySelector('#del').onclick=async()=>{if(!confirm(`„${t.name}“ aus den Intervallen entfernen?`))return;c.tasks=c.tasks.filter(x=>x!==t);c.services.forEach(x=>x.taskIds=x.taskIds.filter(i=>i!==t.id));await save();refresh()}}
+
+function deadlineSheet(c,k){const hu=k==='hu';const cur=hu?c.huDate:c.insDate;
+ const s=sheet(`<h3>${hu?'HU / TÜV':'Versicherung'}</h3>
+ ${hu?`<label>Nächste HU (Monat und Jahr auf der Plakette)</label><input id="dt" type="month" value="${esc(c.huDate)}">`:`<label>Versicherer</label><input id="ins" value="${esc(c.insurer)}"><label>Fällig am (z. B. Hauptfälligkeit)</label><input id="dt" type="date" value="${esc(c.insDate)}">`}
+ <div class="row" style="margin-top:16px">${cur?`<button class="sec" id="done">${hu?'Bestanden → +2 Jahre':'Bezahlt → +1 Jahr'}</button>`:''}<button id="ok">Speichern</button></div>`);
+ s.querySelector('#ok').onclick=async()=>{const v=val(s,'dt');if(hu)c.huDate=v;else{c.insDate=v;c.insurer=val(s,'ins')}await save();refresh()};
+ const d=s.querySelector('#done');if(d)d.onclick=async()=>{if(hu)c.huDate=addMonths(c.huDate.slice(0,7)+'-01',24).slice(0,7);else c.insDate=addMonths(c.insDate,12);await save();refresh();toast('Nächster Termin eingetragen')}}
+
+function tasksSheet(c){const s=sheet(`<h3>Intervalle</h3><div class="mut">Antippen zum Bearbeiten. Unten kannst du eigene Punkte hinzufügen.</div>
+ <div class="card" style="padding:2px 12px;margin-top:10px"><div>${c.tasks.map(t=>`<div class="item" data-t="${t.id}"><div class="t"><b>${esc(t.name)}</b><div class="mut">${[t.km?'alle '+fmtKm(t.km):'',t.months?'alle '+t.months+' Monate':''].filter(Boolean).join(' oder ')||'kein Intervall'}</div></div><span class="mut">›</span></div>`).join('')||'<div class="mut" style="padding:10px 0">Keine Punkte.</div>'}</div></div>
+ <label>Neuer Punkt</label><input id="nn" placeholder="z. B. Getriebeöl"><div class="row"><div><label>alle … km</label><input id="nk" inputmode="numeric"></div><div><label>alle … Monate</label><input id="nm" inputmode="numeric"></div></div>
+ <button id="ok" class="full" style="margin-top:14px">Hinzufügen</button>`);
+ s.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>taskSheet(c,c.tasks.find(t=>t.id===e.dataset.t)));
+ s.querySelector('#ok').onclick=async()=>{const n=val(s,'nn');if(!n){toast('Bitte einen Namen eingeben');return}c.tasks.push({id:uid(),name:n,km:num(val(s,'nk')),months:num(val(s,'nm')),lastDate:null,lastKm:null});await save();await refresh();tasksSheet(c);toast('Hinzugefügt')}}
+
+async function photoSheet(c,pid,src){const u=await photoURL(pid);const isPhoto=src==='photo';
+ const s=sheet(`<img src="${u}" style="width:100%;border-radius:14px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default"><div class="mut" style="margin-top:6px">Tipp: Bild lange drücken zum Sichern oder Teilen.</div><div class="row" style="margin-top:12px">${isPhoto?'<button class="del" id="d">Löschen</button><button class="sec" id="cv">Als Titelbild</button>':src==='schein'?'<button class="del" id="d">Löschen</button>':'<button class="sec" id="go">Zum Service-Eintrag</button>'}</div>`);
+ const b=id=>s.querySelector('#'+id);
+ if(b('cv'))b('cv').onclick=async()=>{c.cover=pid;await save();refresh()};
+ if(b('go'))b('go').onclick=()=>serviceSheet(c,c.services.find(x=>x.id===src));
+ if(b('d'))b('d').onclick=async()=>{if(!confirm('Bild löschen?'))return;if(isPhoto){c.photos=c.photos.filter(x=>x!==pid);if(c.cover===pid)c.cover=c.photos[0]||null}else c.schein=null;await phDel(pid);await save();refresh()}}
+
+// ================= Start =================
+(async()=>{cars=(await kvGet('cars'))||[];settings={...settings,...((await kvGet('settings'))||{})};
+ history.replaceState(view,'');await render();updateBadge();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateBadge();if(!document.querySelector('.sheet'))refresh()}});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
+</script>
+</body>
+</html>
