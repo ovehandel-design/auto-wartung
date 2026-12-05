@@ -109,12 +109,19 @@ const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalo
 
 const DEFAULTS={
  auto:[['Ölwechsel + Ölfilter',15000,12],['Inspektion',30000,24],['Luftfilter',30000,24],['Innenraumfilter',15000,12],['Bremsflüssigkeit',null,24],
-  ['Bremsbeläge prüfen',30000,null],['Zündkerzen',60000,48],['Zahnriemen',120000,72],['Kühlmittel prüfen',null,24],['Klimaanlage Service',null,24],['Reifen wechseln (Sommer/Winter)',null,6]],
+  ['Bremsbeläge prüfen',30000,null],['Kraftstofffilter',60000,48],['Zahnriemen',120000,72],['Kühlmittel prüfen',null,24],['Klimaanlage Service',null,24],['Reifen wechseln (Sommer/Winter)',null,6]],
  moto:[['Ölwechsel + Ölfilter',6000,12],['Kette reinigen & schmieren',1000,null],['Kettensatz',20000,null],['Luftfilter',12000,24],['Zündkerzen',12000,24],
   ['Bremsflüssigkeit',null,24],['Bremsbeläge prüfen',6000,12],['Ventilspiel prüfen',24000,null],['Kühlmittel',null,24],['Reifen prüfen',null,6]]};
-const mkTasks=type=>DEFAULTS[type].map(([name,km,months])=>({id:uid(),name,km,months,lastDate:null,lastKm:null}));
+const FUEL_TASKS={benzin:[['Zündkerzen',60000,48]],diesel:[['Glühkerzen',100000,null]]};
+const FUELS={benzin:'Benzin',diesel:'Diesel'};
+const mkTask=([name,km,months])=>({id:uid(),name,km,months,lastDate:null,lastKm:null});
+const mkTasks=(type,fuel='benzin')=>[...DEFAULTS[type],...(type==='auto'?FUEL_TASKS[fuel]:[])].map(mkTask);
+// Kraftstoff gewechselt: unbenutzte Zünd-/Glühkerzen entfernen, fehlende Punkte ergänzen, Historie bleibt
+function adaptFuel(c,fuel){const used=new Set(c.services.flatMap(s=>s.taskIds));
+ c.tasks=c.tasks.filter(t=>!(['Zündkerzen','Glühkerzen'].includes(t.name)&&!used.has(t.id)));
+ for(const d of [...FUEL_TASKS[fuel],['Kraftstofffilter',60000,48]])if(!c.tasks.some(t=>t.name===d[0]))c.tasks.push(mkTask(d))}
 const newCar=()=>({id:uid(),type:'auto',name:'',make:'',model:'',plate:'',vin:'',firstReg:'',km:null,kmLog:[],services:[],photos:[],cover:null,schein:null,
- huDate:'',insurer:'',insDate:'',tasks:mkTasks('auto')});
+ fuel:'benzin',huDate:'',insurer:'',insAmount:null,insFreq:'m',insDate:'',tasks:mkTasks('auto','benzin')});
 
 // ================= Fälligkeit =================
 function kmPerDay(c){const l=c.kmLog.filter(x=>x.km!=null).sort((a,b)=>a.date<b.date?-1:1);if(l.length<2)return null;
@@ -139,11 +146,14 @@ function deadline(date,shown){if(!date)return null;const d=days(today(),date);
  const st=d<0?'over':d<=settings.soonDays?'soon':'ok';
  return{st,label:d<0?`abgelaufen (${shown})`:d===0?`heute (${shown})`:`${shown} · in ${d} Tagen`,sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+d}}
 const fmtHU=v=>v?`${v.slice(5,7)}/${v.slice(0,4)}`:'–';
+const FREQ={m:'Monat',q:'Quartal',y:'Jahr'},FDIV={m:1,q:3,y:12};
+const insText=c=>[c.insurer,c.insAmount?`${fmtEur(c.insAmount)} / ${FREQ[c.insFreq||'m']}`:''].filter(Boolean).join(' · ');
+const insMonthly=c=>c.insAmount?c.insAmount/FDIV[c.insFreq||'m']:0;
 const STL={over:'Überfällig',soon:'Bald',ok:'OK',unk:'Offen'};
 // alle Punkte eines Fahrzeugs: Intervalle + Termine (HU, Versicherung)
 function dueItems(c){const L=c.tasks.map(t=>({kind:'task',c,t,name:t.name,d:due(c,t)}));
  if(c.huDate)L.push({kind:'hu',c,name:'HU / TÜV',d:deadline(endOfMonth(c.huDate.slice(0,7)),fmtHU(c.huDate))});
- if(c.insDate)L.push({kind:'ins',c,name:'Versicherung'+(c.insurer?` (${c.insurer})`:''),d:deadline(c.insDate,fmtD(c.insDate))});
+ if(c.insDate)L.push({kind:'ins',c,name:'Versicherung'+(c.insurer?` (${c.insurer})`:'')+' – Vertrag/Kündigung',d:deadline(c.insDate,fmtD(c.insDate))});
  return L.sort((a,b)=>a.d.sort-b.d.sort)}
 const isDue=x=>x.d.st==='over'||x.d.st==='soon';
 const allDue=()=>cars.flatMap(dueItems).filter(isDue).sort((a,b)=>a.d.sort-b.d.sort);
@@ -186,7 +196,7 @@ async function renderDash(){
  if(open)h+=`<div class="mut" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">ℹ️ Bei ${open} Punkt(en) fehlt noch „zuletzt gemacht“. Im Fahrzeug antippen und eintragen, dann rechnet die App sie mit.</div>`;
  h+=`</div><div class="quick"><button id="qs">🔧 Service eintragen</button><button class="sec" id="qk">📍 km eintragen</button></div>`;
  const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0),0);
- h+=`<div class="tiles"><div class="tile" id="tcost"><div class="mut">Kosten ${year}</div><div class="big">${fmtEur(cost)}</div></div><div class="tile" id="tveh"><div class="mut">Fahrzeuge</div><div class="big">${cars.length}</div></div></div>`;
+ h+=`<div class="tiles"><div class="tile" id="tcost"><div class="mut">Kosten ${year}</div><div class="big">${fmtEur(cost)}</div></div><div class="tile" id="tveh"><div class="mut">Versicherung / Monat</div><div class="big">${fmtEur(cars.reduce((a,c)=>a+insMonthly(c),0))}</div></div></div>`;
  h+=`<div class="sec-t">Kilometerstand</div>`;
  for(const c of cars){const img=await photoURL(c.cover);const last=c.kmLog.length?c.kmLog.reduce((a,b)=>a.date>b.date?a:b).date:null;
   h+=`<div class="card veh" data-c="${c.id}">${img?`<img class="thumb" src="${img}">`:`<div class="thumb">${vIcon(c)}</div>`}<div style="flex:1;min-width:0"><b>${esc(vName(c))}</b><div style="font-size:20px;font-weight:700">${fmtKm(c.km)}</div><div class="mut">${last?'Stand vom '+fmtD(last):'noch kein Stand'}</div></div><button class="sec" data-km="${c.id}" style="flex:none">km</button></div>`}
@@ -222,7 +232,7 @@ async function renderCar(c){
  h+=`<div class="sec-t">Wartung & Termine</div><div class="card"><div>`;
  for(const x of list)h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}"><span class="dot d-${x.d.st}"></span><div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
  if(!c.huDate)h+=`<div class="item" data-k="hu"><span class="dot d-unk"></span><div class="t"><b>HU / TÜV</b><div class="mut">Nächsten Termin eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
- if(!c.insDate)h+=`<div class="item" data-k="ins"><span class="dot d-unk"></span><div class="t"><b>Versicherung</b><div class="mut">Fälligkeit eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
+ if(!c.insDate)h+=`<div class="item" data-k="ins"><span style="width:11px;flex:none;text-align:center">🛡️</span><div class="t"><b>Versicherung</b><div class="mut">${esc(insText(c))||'Beitrag eintragen'}</div></div><span class="mut">›</span></div>`;
  h+=`</div><div class="row wrap" style="margin-top:12px"><button id="svc">+ Service eintragen</button><button class="sec" id="tasks">Intervalle verwalten</button></div></div>`;
  h+=`<div class="sec-t">Service-Historie</div><div class="card"><div>`;
  const svcs=[...c.services].sort((a,b)=>a.date<b.date?1:-1);
@@ -231,13 +241,13 @@ async function renderCar(c){
  h+=`</div></div><div class="sec-t">Fotos</div><div class="card"><div class="gallery" id="gal"></div><button class="sec full" id="addph" style="margin-top:10px">+ Foto hinzufügen</button></div>`;
  h+=`<div class="sec-t">Rechnungen & Dokumente</div><div class="card"><div class="gallery" id="docs"></div><div class="mut" id="nodocs" style="display:none">Rechnungsfotos hängst du beim Service-Eintrag an. Der Fahrzeugschein landet hier automatisch.</div></div>`;
  h+=`<div class="sec-t">Fahrzeugdaten</div><div class="card"><div class="kv">
-  <span class="k">Typ</span><span class="v">${c.type==='moto'?'Motorrad':'Auto'}</span>
+  <span class="k">Typ</span><span class="v">${c.type==='moto'?'Motorrad':'Auto · '+FUELS[c.fuel||'benzin']}</span>
   <span class="k">Marke / Modell</span><span class="v">${esc([c.make,c.model].filter(Boolean).join(' '))||'–'}</span>
   <span class="k">Kennzeichen</span><span class="v">${esc(c.plate)||'–'}</span>
   <span class="k">FIN</span><span class="v">${esc(c.vin)||'–'}</span>
   <span class="k">Erstzulassung</span><span class="v">${fmtD(c.firstReg)}</span>
   <span class="k">HU / TÜV</span><span class="v">${fmtHU(c.huDate)}</span>
-  <span class="k">Versicherung</span><span class="v">${esc([c.insurer,c.insDate&&fmtD(c.insDate)].filter(Boolean).join(' · '))||'–'}</span></div></div>`;
+  <span class="k">Versicherung</span><span class="v">${esc(insText(c))||'–'}</span></div></div>`;
  app.innerHTML=h;
  const gal=$('#gal');for(const pid of c.photos){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,'photo');gal.appendChild(im)}
  if(!c.photos.length)gal.style.display='none';
@@ -275,7 +285,7 @@ function renderSettings(){
  <div class="sec-t">Zahl am App-Icon</div><div class="card"><div class="row"><div><b>Fällige Punkte am Icon zeigen</b><div class="mut">${!sa?'Geht, sobald die App auf dem Home-Bildschirm liegt.':canBadge?'Das iPhone fragt einmal nach Mitteilungen. Die Zahl aktualisiert sich beim Öffnen der App.':'Dieses Gerät unterstützt das nicht.'}</div></div><button id="bdg" class="${settings.badge?'sec':''}" style="flex:none" ${!canBadge||!sa?'disabled':''}>${settings.badge?'Ausschalten':'Einschalten'}</button></div></div>
  <div class="sec-t">Daten</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu eine Sicherung und leg sie in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Sicherung exportieren</button><button class="sec full" id="imp" style="margin-top:8px">Sicherung importieren</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">Auto-Wartung · Version 1.0</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">Auto-Wartung · Version 1.1</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -293,26 +303,30 @@ function sheet(html){closeSheet();const s=document.createElement('div');s.classN
 function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>s.remove())}
 const val=(s,id)=>s.querySelector('#'+id).value.trim();
 
-function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type;
+function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'benzin';
  const s=sheet(`<h3>${isNew?'Fahrzeug anlegen':'Fahrzeug bearbeiten'}</h3>
  <div class="seg" style="margin:10px 0"><button data-ty="auto" class="${type==='auto'?'on':''}">🚗 Auto</button><button data-ty="moto" class="${type==='moto'?'on':''}">🏍️ Motorrad</button></div>
- <button class="sec full" id="scan">📄 Fahrzeugschein fotografieren &amp; einlesen</button><div id="scanst" class="mut" style="margin-top:6px"></div>
+ <div class="seg" id="fuelSeg" style="margin:0 0 10px;${type==='moto'?'display:none':''}"><button data-fu="benzin" class="${fuel==='benzin'?'on':''}">⛽ Benzin</button><button data-fu="diesel" class="${fuel==='diesel'?'on':''}">⛽ Diesel</button></div>
+ <button class="sec full" id="scan">📄 Fahrzeugschein einlesen (Foto oder Galerie)</button><div id="scanst" class="mut" style="margin-top:6px"></div>
  <label>Name (z. B. „Mein Golf“)</label><input id="name" value="${esc(c.name)}">
  <div class="row"><div><label>Marke</label><input id="make" value="${esc(c.make)}"></div><div><label>Modell</label><input id="model" value="${esc(c.model)}"></div></div>
  <div class="row"><div><label>Kennzeichen</label><input id="plate" value="${esc(c.plate)}" autocapitalize="characters"></div><div><label>Erstzulassung</label><input id="firstReg" type="date" value="${esc(c.firstReg)}"></div></div>
  <label>FIN (Fahrgestellnummer)</label><input id="vin" value="${esc(c.vin)}" autocapitalize="characters" autocorrect="off" spellcheck="false">
  <label>Aktueller Kilometerstand</label><input id="km" inputmode="numeric" value="${c.km??''}">
- <div class="row"><div><label>Nächste HU / TÜV</label><input id="hu" type="month" value="${esc(c.huDate)}"></div><div><label>Versicherung fällig</label><input id="insDate" type="date" value="${esc(c.insDate)}"></div></div>
- <label>Versicherung (Name)</label><input id="insurer" value="${esc(c.insurer)}">
+ <div class="row"><div><label>Nächste HU / TÜV</label><input id="hu" type="month" value="${esc(c.huDate)}"></div><div><label>Versicherung (Name)</label><input id="insurer" value="${esc(c.insurer)}"></div></div>
+ <div class="row"><div><label>Beitrag (€)</label><input id="insAmount" inputmode="decimal" value="${c.insAmount!=null?String(c.insAmount).replace('.',','):''}"></div><div><label>Zahlweise</label><select id="insFreq">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${(c.insFreq||'m')===k?'selected':''}>pro ${v}</option>`).join('')}</select></div></div>
  ${isNew?'<div class="mut" style="margin-top:10px">Typische Wartungsintervalle werden automatisch angelegt. Du kannst sie danach anpassen.</div>':''}
  <div class="row" style="margin-top:16px">${isNew?'<button class="sec" id="cancel">Abbrechen</button>':'<button class="del" id="del">Löschen</button>'}<button id="ok">Speichern</button></div>`);
- s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b))});
+ s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#fuelSeg').style.display=type==='moto'?'none':''});
+ s.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{fuel=b.dataset.fu;s.querySelectorAll('[data-fu]').forEach(x=>x.classList.toggle('on',x===b))});
  s.querySelector('#scan').onclick=()=>scanSchein(s);
  s.querySelector('#ok').onclick=async()=>{
-  const fields={name:val(s,'name'),make:val(s,'make'),model:val(s,'model'),plate:val(s,'plate').toUpperCase(),firstReg:val(s,'firstReg'),vin:val(s,'vin').toUpperCase().replace(/\s/g,''),huDate:val(s,'hu'),insDate:val(s,'insDate'),insurer:val(s,'insurer')};
+  const fields={name:val(s,'name'),make:val(s,'make'),model:val(s,'model'),plate:val(s,'plate').toUpperCase(),firstReg:val(s,'firstReg'),vin:val(s,'vin').toUpperCase().replace(/\s/g,''),huDate:val(s,'hu'),insurer:val(s,'insurer'),insAmount:num(val(s,'insAmount')),insFreq:s.querySelector('#insFreq').value};
   if(!fields.name&&!fields.make){toast('Bitte Name oder Marke eintragen');return}
-  if(type!==c.type){if(isNew)c.tasks=mkTasks(type);else if(confirm('Intervalle auf typische Werte für '+(type==='moto'?'Motorrad':'Auto')+' zurücksetzen?')){c.tasks=mkTasks(type);c.services.forEach(x=>x.taskIds=[])}}
-  c.type=type;Object.assign(c,fields);
+  if(isNew&&(type!==c.type||fuel!==(c.fuel||'benzin')))c.tasks=mkTasks(type,fuel);
+  else if(!isNew&&type==='auto'&&c.type==='auto'&&fuel!==(c.fuel||'benzin')){adaptFuel(c,fuel);toast(fuel==='diesel'?'Glühkerzen und Kraftstofffilter ergänzt':'Zündkerzen und Kraftstofffilter ergänzt')}
+  if(type!==c.type){if(isNew){}else if(confirm('Intervalle auf typische Werte für '+(type==='moto'?'Motorrad':'Auto')+' zurücksetzen?')){c.tasks=mkTasks(type,fuel);c.services.forEach(x=>x.taskIds=[])}}
+  c.type=type;c.fuel=fuel;Object.assign(c,fields);
   const km=num(val(s,'km'));if(km!=null&&km!==c.km){c.km=km;c.kmLog.push({date:today(),km})}
   if(s._scanPhoto){const id=uid();await phSet(id,s._scanPhoto);photoCache[id]=s._scanPhoto;if(c.schein)await phDel(c.schein);c.schein=id}
   if(isNew){cars.push(c);await save();go({tab:'veh',id:c.id});toast('Angelegt! Trag jetzt ein, wann was zuletzt gemacht wurde.')}else{await save();refresh()}};
@@ -322,7 +336,7 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type;
 
 // ---------- Fahrzeugschein-Texterkennung ----------
 let tessLoad=null;
-async function scanSchein(s){const f=await pickFile(true);if(!f)return;const st=s.querySelector('#scanst');
+async function scanSchein(s){const f=await pickFile(false);if(!f)return;const st=s.querySelector('#scanst');
  st.textContent='⏳ Wird gelesen … beim ersten Mal 20–40 Sekunden.';
  try{const data=await shrink(f,2200);s._scanPhoto=data;
   tessLoad=tessLoad||new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>{tessLoad=null;rej()};document.head.appendChild(sc)});
@@ -387,9 +401,9 @@ function taskSheet(c,t){const d=due(c,t);
 
 function deadlineSheet(c,k){const hu=k==='hu';const cur=hu?c.huDate:c.insDate;
  const s=sheet(`<h3>${hu?'HU / TÜV':'Versicherung'}</h3>
- ${hu?`<label>Nächste HU (Monat und Jahr auf der Plakette)</label><input id="dt" type="month" value="${esc(c.huDate)}">`:`<label>Versicherer</label><input id="ins" value="${esc(c.insurer)}"><label>Fällig am (z. B. Hauptfälligkeit)</label><input id="dt" type="date" value="${esc(c.insDate)}">`}
- <div class="row" style="margin-top:16px">${cur?`<button class="sec" id="done">${hu?'Bestanden → +2 Jahre':'Bezahlt → +1 Jahr'}</button>`:''}<button id="ok">Speichern</button></div>`);
- s.querySelector('#ok').onclick=async()=>{const v=val(s,'dt');if(hu)c.huDate=v;else{c.insDate=v;c.insurer=val(s,'ins')}await save();refresh()};
+ ${hu?`<label>Nächste HU (Monat und Jahr auf der Plakette)</label><input id="dt" type="month" value="${esc(c.huDate)}">`:`<label>Versicherer</label><input id="ins" value="${esc(c.insurer)}"><div class="row"><div><label>Beitrag (€)</label><input id="amt" inputmode="decimal" value="${c.insAmount!=null?String(c.insAmount).replace('.',','):''}"></div><div><label>Zahlweise</label><select id="frq">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${(c.insFreq||'m')===k?'selected':''}>pro ${v}</option>`).join('')}</select></div></div><label>Vertrag läuft bis / kündbar bis (optional)</label><input id="dt" type="date" value="${esc(c.insDate)}"><div class="mut" style="margin-top:6px">Nur ausfüllen, wenn du an Kündigung oder Wechsel erinnert werden willst.</div>`}
+ <div class="row" style="margin-top:16px">${cur?`<button class="sec" id="done">${hu?'Bestanden → +2 Jahre':'Verlängert → +1 Jahr'}</button>`:''}<button id="ok">Speichern</button></div>`);
+ s.querySelector('#ok').onclick=async()=>{const v=val(s,'dt');if(hu)c.huDate=v;else{c.insDate=v;c.insurer=val(s,'ins');c.insAmount=num(val(s,'amt'));c.insFreq=s.querySelector('#frq').value}await save();refresh()};
  const d=s.querySelector('#done');if(d)d.onclick=async()=>{if(hu)c.huDate=addMonths(c.huDate.slice(0,7)+'-01',24).slice(0,7);else c.insDate=addMonths(c.insDate,12);await save();refresh();toast('Nächster Termin eingetragen')}}
 
 function tasksSheet(c){const s=sheet(`<h3>Intervalle</h3><div class="mut">Antippen zum Bearbeiten. Unten kannst du eigene Punkte hinzufügen.</div>
