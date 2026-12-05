@@ -120,7 +120,7 @@ const mkTasks=(type,fuel='benzin')=>[...DEFAULTS[type],...(type==='auto'?FUEL_TA
 function adaptFuel(c,fuel){const used=new Set(c.services.flatMap(s=>s.taskIds));
  c.tasks=c.tasks.filter(t=>!(['Zündkerzen','Glühkerzen'].includes(t.name)&&!used.has(t.id)));
  for(const d of [...FUEL_TASKS[fuel],['Kraftstofffilter',60000,48]])if(!c.tasks.some(t=>t.name===d[0]))c.tasks.push(mkTask(d))}
-const newCar=()=>({id:uid(),type:'auto',name:'',make:'',model:'',plate:'',vin:'',firstReg:'',km:null,kmLog:[],services:[],photos:[],cover:null,schein:null,
+const newCar=()=>({id:uid(),type:'auto',name:'',make:'',model:'',plate:'',vin:'',firstReg:'',km:null,kmLog:[],services:[],fuels:[],photos:[],cover:null,schein:null,
  fuel:'benzin',huDate:'',insurer:'',insAmount:null,insFreq:'m',insDate:'',tasks:mkTasks('auto','benzin')});
 
 // ================= Fälligkeit =================
@@ -149,6 +149,14 @@ const fmtHU=v=>v?`${v.slice(5,7)}/${v.slice(0,4)}`:'–';
 const FREQ={m:'Monat',q:'Quartal',y:'Jahr'},FDIV={m:1,q:3,y:12};
 const insText=c=>[c.insurer,c.insAmount?`${fmtEur(c.insAmount)} / ${FREQ[c.insFreq||'m']}`:''].filter(Boolean).join(' · ');
 const insMonthly=c=>c.insAmount?c.insAmount/FDIV[c.insFreq||'m']:0;
+const fmtL=v=>v==null||isNaN(v)?'–':v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+// Verbrauch: von einer vollen Tankfüllung zur nächsten; Teilbetankungen dazwischen werden mitgezählt
+function fuelStats(c){const L=[...(c.fuels||[])].sort((a,b)=>a.km-b.km||(a.date<b.date?-1:1));const per={};let prev=null,acc=0,sumL=0,sumKm=0;
+ for(const f of L){if(prev==null){if(f.full)prev=f;continue}acc+=f.liters;if(f.full){const km=f.km-prev.km;if(km>0){per[f.id]=acc/km*100;sumL+=acc;sumKm+=km}prev=f;acc=0}}
+ const lastFull=[...L].reverse().find(f=>per[f.id]!=null);const priced=L.filter(f=>f.cost&&f.liters);
+ return{per,avg:sumKm?sumL/sumKm*100:null,last:lastFull?per[lastFull.id]:null,sorted:L,
+  costPer100:sumKm&&priced.length?(priced.reduce((a,f)=>a+f.cost/f.liters,0)/priced.length)*(sumL/sumKm*100):null}}
+const fuelCost=(c,year)=>(c.fuels||[]).filter(f=>!year||f.date.startsWith(year)).reduce((a,f)=>a+(f.cost||0),0);
 const STL={over:'Überfällig',soon:'Bald',ok:'OK',unk:'Offen'};
 // alle Punkte eines Fahrzeugs: Intervalle + Termine (HU, Versicherung)
 function dueItems(c){const L=c.tasks.map(t=>({kind:'task',c,t,name:t.name,d:due(c,t)}));
@@ -194,9 +202,9 @@ async function renderDash(){
  for(const x of items)h+=`<div class="item" data-c="${x.c.id}"><span class="dot d-${x.d.st}"></span><div class="t"><b>${esc(x.name)}</b><div class="mut">${vIcon(x.c)} ${esc(vName(x.c))} · ${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
  const open=cars.reduce((n,c)=>n+c.tasks.filter(t=>!t.lastDate&&t.lastKm==null).length,0);
  if(open)h+=`<div class="mut" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">ℹ️ Bei ${open} Punkt(en) fehlt noch „zuletzt gemacht“. Im Fahrzeug antippen und eintragen, dann rechnet die App sie mit.</div>`;
- h+=`</div><div class="quick"><button id="qs">🔧 Service eintragen</button><button class="sec" id="qk">📍 km eintragen</button></div>`;
- const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0),0);
- h+=`<div class="tiles"><div class="tile" id="tcost"><div class="mut">Kosten ${year}</div><div class="big">${fmtEur(cost)}</div></div><div class="tile" id="tveh"><div class="mut">Versicherung / Monat</div><div class="big">${fmtEur(cars.reduce((a,c)=>a+insMonthly(c),0))}</div></div></div>`;
+ h+=`</div><div class="quick" style="grid-template-columns:1fr 1fr 1fr"><button id="qs">🔧 Service</button><button class="sec" id="qf">⛽ Tanken</button><button class="sec" id="qk">📍 km</button></div>`;
+ const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c,year),0);
+ h+=`<div class="tiles"><div class="tile" id="tcost"><div class="mut">Kosten ${year}</div><div class="big">${fmtEur(cost)}</div><div class="mut">Service + Tanken</div></div><div class="tile" id="tveh"><div class="mut">Versicherung / Monat</div><div class="big">${fmtEur(cars.reduce((a,c)=>a+insMonthly(c),0))}</div></div></div>`;
  h+=`<div class="sec-t">Kilometerstand</div>`;
  for(const c of cars){const img=await photoURL(c.cover);const last=c.kmLog.length?c.kmLog.reduce((a,b)=>a.date>b.date?a:b).date:null;
   h+=`<div class="card veh" data-c="${c.id}">${img?`<img class="thumb" src="${img}">`:`<div class="thumb">${vIcon(c)}</div>`}<div style="flex:1;min-width:0"><b>${esc(vName(c))}</b><div style="font-size:20px;font-weight:700">${fmtKm(c.km)}</div><div class="mut">${last?'Stand vom '+fmtD(last):'noch kein Stand'}</div></div><button class="sec" data-km="${c.id}" style="flex:none">km</button></div>`}
@@ -204,7 +212,7 @@ async function renderDash(){
  app.innerHTML=h;
  app.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>go({tab:'veh',id:e.dataset.c}));
  app.querySelectorAll('[data-km]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();kmSheet(cars.find(c=>c.id===e.dataset.km))});
- $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));
+ $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));$('#qf').onclick=()=>chooseCar(c=>fuelSheet(c));
  $('#tcost').onclick=()=>go({tab:'hist'});$('#tveh').onclick=()=>go({tab:'veh'})}
 function chooseCar(fn){if(cars.length===1)return fn(cars[0]);
  const s=sheet(`<h3>Welches Fahrzeug?</h3><div class="card" style="padding:4px 12px;margin-top:10px">${cars.map(c=>`<div class="item" data-c="${c.id}"><span style="font-size:24px">${vIcon(c)}</span><div class="t"><b>${esc(vName(c))}</b><div class="mut">${esc(c.plate)||'&nbsp;'}</div></div></div>`).join('')}</div>`);
@@ -226,14 +234,21 @@ async function renderVehicles(){
 async function renderCar(c){
  setHeader(vName(c),true,'<button class="link" id="ed">Bearbeiten</button>');$('#ed').onclick=()=>carSheet(c);
  const hero=await photoURL(c.cover);const list=dueItems(c);
- const cost=c.services.reduce((a,x)=>a+(x.cost||0),0);
+ const cost=c.services.reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c);const fs=fuelStats(c);
  let h=hero?`<img class="hero" src="${hero}">`:`<div class="card" style="text-align:center;padding:22px"><div style="font-size:46px">${vIcon(c)}</div><button class="sec" id="addph1" style="margin-top:8px">Foto hinzufügen</button></div>`;
- h+=`<div class="tiles"><div class="tile" id="tkm"><div class="mut">Kilometerstand</div><div class="big">${fmtKm(c.km)}</div><div class="mut" style="color:var(--pri)">antippen zum Ändern</div></div><div class="tile" id="tcost"><div class="mut">Kosten gesamt</div><div class="big">${fmtEur(cost)}</div><div class="mut">${c.services.length} Service(s)</div></div></div>`;
+ h+=`<div class="tiles"><div class="tile" id="tkm"><div class="mut">Kilometerstand</div><div class="big">${fmtKm(c.km)}</div><div class="mut" style="color:var(--pri)">antippen zum Ändern</div></div><div class="tile" id="tcost"><div class="mut">Kosten gesamt</div><div class="big">${fmtEur(cost)}</div><div class="mut">Service + Tanken</div></div></div>`;
  h+=`<div class="sec-t">Wartung & Termine</div><div class="card"><div>`;
  for(const x of list)h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}"><span class="dot d-${x.d.st}"></span><div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
  if(!c.huDate)h+=`<div class="item" data-k="hu"><span class="dot d-unk"></span><div class="t"><b>HU / TÜV</b><div class="mut">Nächsten Termin eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
  if(!c.insDate)h+=`<div class="item" data-k="ins"><span style="width:11px;flex:none;text-align:center">🛡️</span><div class="t"><b>Versicherung</b><div class="mut">${esc(insText(c))||'Beitrag eintragen'}</div></div><span class="mut">›</span></div>`;
  h+=`</div><div class="row wrap" style="margin-top:12px"><button id="svc">+ Service eintragen</button><button class="sec" id="tasks">Intervalle verwalten</button></div></div>`;
+ h+=`<div class="sec-t">Tanken & Verbrauch</div><div class="card">`;
+ if(fs.avg!=null)h+=`<div class="row" style="margin-bottom:6px"><div><div class="mut">Ø Verbrauch</div><div style="font-size:22px;font-weight:700">${fmtL(fs.avg)} <span style="font-size:14px">l/100 km</span></div></div><div><div class="mut">Letzte Füllung</div><div style="font-size:22px;font-weight:700">${fmtL(fs.last)} <span style="font-size:14px">l/100 km</span></div></div></div>${fs.costPer100?`<div class="mut" style="margin-bottom:6px">≈ ${fmtEur(fs.costPer100)} Sprit pro 100 km</div>`:''}`;
+ else h+=`<div class="mut" style="margin-bottom:6px">${fs.sorted.length?'Beim nächsten Volltanken rechnet die App den Verbrauch aus.':'Trag beim Tanken km-Stand und Liter ein. Ab dem zweiten Mal Volltanken siehst du hier deinen Verbrauch.'}</div>`;
+ const fl=[...fs.sorted].reverse();const showAll=view.allFuel;
+ h+=`<div>${fl.slice(0,showAll?fl.length:5).map(f=>`<div class="hist" data-f="${f.id}"><div class="row"><b style="flex:none">${fmtD(f.date)}</b><span class="mut" style="text-align:right">${fmtKm(f.km)}</span></div><div class="row"><span>${fmtL(f.liters)} l${f.cost?` · ${fmtEur(f.cost)} (${(f.cost/f.liters).toLocaleString('de-DE',{minimumFractionDigits:3,maximumFractionDigits:3})} €/l)`:''}${f.full?'':' · <span class="mut">nicht voll</span>'}</span>${fs.per[f.id]!=null?`<span class="mut" style="text-align:right;flex:none">${fmtL(fs.per[f.id])} l/100</span>`:''}</div></div>`).join('')}</div>`;
+ if(fl.length>5&&!showAll)h+=`<button class="link" id="allf">Alle ${fl.length} Tankungen anzeigen</button>`;
+ h+=`<button id="fuel" class="full" style="margin-top:10px">⛽ Tanken eintragen</button></div>`;
  h+=`<div class="sec-t">Service-Historie</div><div class="card"><div>`;
  const svcs=[...c.services].sort((a,b)=>a.date<b.date?1:-1);
  if(!svcs.length)h+=`<div class="mut">Noch nichts eingetragen.</div>`;
@@ -254,7 +269,8 @@ async function renderCar(c){
  const docs=$('#docs');const docIds=[...(c.schein?[[c.schein,'schein']]:[]),...svcs.flatMap(s=>(s.photos||[]).map(p=>[p,s.id]))];
  for(const [pid,src] of docIds){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,src);docs.appendChild(im)}
  if(!docIds.length)$('#nodocs').style.display='';
- $('#tkm').onclick=()=>kmSheet(c);$('#tcost').onclick=()=>go({tab:'hist',f:c.id});$('#svc').onclick=()=>serviceSheet(c);$('#tasks').onclick=()=>tasksSheet(c);
+ $('#tkm').onclick=()=>kmSheet(c);$('#fuel').onclick=()=>fuelSheet(c);if($('#allf'))$('#allf').onclick=()=>{view={...view,allFuel:true};history.replaceState(view,'');refresh()};
+ app.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>fuelSheet(c,c.fuels.find(f=>f.id===e.dataset.f)));$('#tcost').onclick=()=>go({tab:'hist',f:c.id});$('#svc').onclick=()=>serviceSheet(c);$('#tasks').onclick=()=>tasksSheet(c);
  const addPh=async()=>{const f=await pickFile();if(!f)return;const id=await storePhoto(f);c.photos.push(id);if(!c.cover)c.cover=id;await save();refresh()};
  $('#addph').onclick=addPh;if($('#addph1'))$('#addph1').onclick=addPh;
  app.querySelectorAll('.item[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;if(k==='task')taskSheet(c,c.tasks.find(t=>t.id===e.dataset.t));else deadlineSheet(c,k)});
@@ -285,7 +301,7 @@ function renderSettings(){
  <div class="sec-t">Zahl am App-Icon</div><div class="card"><div class="row"><div><b>Fällige Punkte am Icon zeigen</b><div class="mut">${!sa?'Geht, sobald die App auf dem Home-Bildschirm liegt.':canBadge?'Das iPhone fragt einmal nach Mitteilungen. Die Zahl aktualisiert sich beim Öffnen der App.':'Dieses Gerät unterstützt das nicht.'}</div></div><button id="bdg" class="${settings.badge?'sec':''}" style="flex:none" ${!canBadge||!sa?'disabled':''}>${settings.badge?'Ausschalten':'Einschalten'}</button></div></div>
  <div class="sec-t">Daten</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu eine Sicherung und leg sie in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Sicherung exportieren</button><button class="sec full" id="imp" style="margin-top:8px">Sicherung importieren</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">Auto-Wartung · Version 1.1</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">Auto-Wartung · Version 1.2</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -296,7 +312,7 @@ async function exportBackup(){const photos={};for(const c of cars)for(const p of
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}
 function importBackup(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!Array.isArray(d.cars))throw 0;
  if(!confirm(`Sicherung vom ${fmtD(d.date)} laden? Die aktuellen Daten werden ersetzt.`))return;for(const [k,v] of Object.entries(d.photos||{})){if(v){await phSet(k,v);photoCache[k]=v}}
- cars=d.cars;settings={...settings,...(d.settings||{})};await save();go({tab:'dash'});toast('Sicherung geladen')}catch(e){toast('Datei ist keine gültige Sicherung')}};i.click()}
+ cars=d.cars;cars.forEach(c=>c.fuels=c.fuels||[]);settings={...settings,...(d.settings||{})};await save();go({tab:'dash'});toast('Sicherung geladen')}catch(e){toast('Datei ist keine gültige Sicherung')}};i.click()}
 
 // ================= Formulare (Sheets) =================
 function sheet(html){closeSheet();const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div>${html}</div>`;s.onclick=e=>{if(e.target===s)closeSheet()};document.body.appendChild(s);return s}
@@ -353,6 +369,24 @@ function parseSchein(text){const out={};const T=text.toUpperCase();
  const pl=T.match(/\b([A-ZÄÖÜ]{1,3})[ -]([A-Z]{1,2})[ -]?(\d{1,4}[EH]?)\b/);if(pl)out.plate=`${pl[1]}-${pl[2]} ${pl[3]}`;
  for(const b of BRANDS)if(new RegExp('\\b'+b.toUpperCase().replace(/[- ]/g,'.?')+'\\b').test(T)){out.make=b==='VW'?'Volkswagen':b;break}
  return out}
+
+function fuelSheet(c,f){const isNew=!f;c.fuels=c.fuels||[];f=f||{id:uid(),date:today(),km:null,liters:null,cost:null,full:true};
+ const s=sheet(`<h3>${isNew?'Tanken':'Tankung bearbeiten'}</h3><div class="mut">${vIcon(c)} ${esc(vName(c))}${c.km!=null?' · zuletzt '+fmtKm(c.km):''}</div>
+ <div class="row"><div><label>Kilometerstand</label><input id="km" inputmode="numeric" value="${f.km??''}" placeholder="z. B. ${c.km!=null?Math.round(c.km+500):'120000'}"></div><div><label>Liter</label><input id="lt" inputmode="decimal" value="${f.liters!=null?String(f.liters).replace('.',','):''}"></div></div>
+ <div class="row"><div><label>Betrag (€, optional)</label><input id="ct" inputmode="decimal" value="${f.cost!=null?String(f.cost).replace('.',','):''}"></div><div><label>Datum</label><input id="dt" type="date" value="${f.date}"></div></div>
+ <label class="chk" style="margin-top:10px;border-top:0"><input type="checkbox" id="full" ${f.full?'checked':''}>Vollgetankt</label>
+ <div class="mut">Für den Verbrauch zählt immer von Volltanken zu Volltanken. Wenn du nur nachgetankt hast, nimm den Haken raus.</div><div id="pv" class="mut" style="margin-top:6px"></div>
+ <div class="row" style="margin-top:16px">${isNew?'<button class="sec" id="cancel">Abbrechen</button>':'<button class="del" id="del">Löschen</button>'}<button id="ok">Speichern</button></div>`);
+ const pv=()=>{const l=num(val(s,'lt')),ct=num(val(s,'ct'));s.querySelector('#pv').textContent=l&&ct?`= ${(ct/l).toLocaleString('de-DE',{minimumFractionDigits:3,maximumFractionDigits:3})} € pro Liter`:''};
+ s.querySelector('#lt').oninput=pv;s.querySelector('#ct').oninput=pv;pv();if(isNew)setTimeout(()=>s.querySelector('#km').focus(),250);
+ s.querySelector('#ok').onclick=async()=>{const km=num(val(s,'km')),lt=num(val(s,'lt'));
+  if(km==null||!lt){toast('Bitte Kilometerstand und Liter eintragen');return}
+  if(isNew&&c.km!=null&&km<c.km&&!confirm(`Der km-Stand ist kleiner als der letzte (${fmtKm(c.km)}). Trotzdem speichern?`))return;
+  Object.assign(f,{km,liters:lt,cost:num(val(s,'ct')),date:val(s,'dt')||today(),full:s.querySelector('#full').checked});
+  if(isNew)c.fuels.push(f);c.kmLog.push({date:f.date,km});if(c.km==null||km>c.km)c.km=km;
+  await save();refresh();const st=fuelStats(c);toast(st.per[f.id]!=null?`Verbrauch: ${fmtL(st.per[f.id])} l/100 km`:'Tankung gespeichert')};
+ if(isNew)s.querySelector('#cancel').onclick=closeSheet;
+ else s.querySelector('#del').onclick=async()=>{if(!confirm('Diese Tankung löschen?'))return;c.fuels=c.fuels.filter(x=>x!==f);await save();refresh()}}
 
 function kmSheet(c){const s=sheet(`<h3>Kilometerstand</h3><div class="mut">${vIcon(c)} ${esc(vName(c))} · bisher ${fmtKm(c.km)}</div><label>Aktueller Stand</label><input id="km" inputmode="numeric" placeholder="${c.km??''}"><button id="ok" class="full" style="margin-top:14px">Speichern</button>`);
  setTimeout(()=>s.querySelector('#km').focus(),250);
@@ -421,7 +455,7 @@ async function photoSheet(c,pid,src){const u=await photoURL(pid);const isPhoto=s
  if(b('d'))b('d').onclick=async()=>{if(!confirm('Bild löschen?'))return;if(isPhoto){c.photos=c.photos.filter(x=>x!==pid);if(c.cover===pid)c.cover=c.photos[0]||null}else c.schein=null;await phDel(pid);await save();refresh()}}
 
 // ================= Start =================
-(async()=>{cars=(await kvGet('cars'))||[];settings={...settings,...((await kvGet('settings'))||{})};
+(async()=>{cars=(await kvGet('cars'))||[];cars.forEach(c=>c.fuels=c.fuels||[]);settings={...settings,...((await kvGet('settings'))||{})};
  history.replaceState(view,'');await render();updateBadge();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateBadge();if(!document.querySelector('.sheet'))refresh()}});
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
