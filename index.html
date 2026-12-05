@@ -336,7 +336,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div class="sec-t">Zurücksetzen</div><div class="card"><button class="del full" id="wipe">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.8</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.9</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -368,7 +368,7 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  <div class="mut" style="margin-top:6px">Danach siehst du die erkannten Texte als Knöpfe: antippen und auswählen, wo sie hin sollen. Zum Lesen geht das Foto kurz an OCR.space, gespeichert wird es nur auf deinem Handy.</div>
  <div id="scanst" class="mut" style="margin-top:6px"></div><div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><div id="dest" style="margin-top:8px"></div></div>
  <label>Name (z. B. „Mein Golf“)</label><input id="name" value="${esc(c.name)}">
- <div class="row"><div><label>Marke (D.1)</label><input id="make" value="${esc(c.make)}"></div><div><label>Modell (D.3)</label><input id="model" value="${esc(c.model)}"></div></div>
+ <div class="row"><div><label>Marke (D.1)</label><select id="makeSel"></select><input id="make" value="${esc(c.make)}" placeholder="Marke eintippen" style="display:none;margin-top:6px"></div><div><label>Modell (D.3)</label><select id="modelSel"></select><input id="model" value="${esc(c.model)}" placeholder="Modell eintippen" style="display:none;margin-top:6px"></div></div>
  <div class="row"><div><label>Kennzeichen (A)</label><input id="plate" value="${esc(c.plate)}" autocapitalize="characters"></div><div><label>Erstzulassung (B)</label><input id="firstReg" type="date" value="${esc(c.firstReg)}"></div></div>
  <label>FIN (E)</label><input id="vin" value="${esc(c.vin)}" autocapitalize="characters" autocorrect="off" spellcheck="false">
  <div class="row"><div><label>HSN (Feld 2.1)</label><input id="hsn" value="${esc(c.hsn)}" inputmode="numeric" maxlength="4" placeholder="z. B. 0603"></div><div><label>TSN (Feld 2.2)</label><input id="tsn" value="${esc(c.tsn)}" autocapitalize="characters" maxlength="3" placeholder="z. B. BHJ"></div></div>
@@ -377,7 +377,8 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  <div class="row"><div><label>Beitrag (€)</label><input id="insAmount" inputmode="decimal" value="${c.insAmount!=null?String(c.insAmount).replace('.',','):''}"></div><div><label>Zahlweise</label><select id="insFreq">${Object.entries(FREQ).map(([k,v])=>`<option value="${k}" ${(c.insFreq||'m')===k?'selected':''}>pro ${v}</option>`).join('')}</select></div></div>
  ${isNew?'<div class="mut" style="margin-top:10px">Typische Wartungsintervalle werden automatisch angelegt. Du kannst sie danach anpassen.</div>':''}
  <div class="row" style="margin-top:16px">${isNew?'<button class="sec" id="cancel">Abbrechen</button>':'<button class="del" id="del">Löschen</button>'}<button id="ok">Speichern</button></div>`);
- s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#fuelSeg').style.display=type==='moto'?'none':''});
+ const pk=()=>setupPicker(s,type);pk();
+ s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;pk();s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#fuelSeg').style.display=type==='moto'?'none':''});
  s.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{fuel=b.dataset.fu;s.querySelectorAll('[data-fu]').forEach(x=>x.classList.toggle('on',x===b))});
  s.querySelector('#ocr').onclick=()=>ocrSchein(s);
  s.querySelector('#ok').onclick=async()=>{
@@ -393,6 +394,79 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  if(isNew)s.querySelector('#cancel').onclick=closeSheet;
  else s.querySelector('#del').onclick=async()=>{if(!confirm(`„${vName(c)}“ mit allen Einträgen und Fotos löschen?`))return;
   for(const p of allPhotoIds(c))await phDel(p);cars=cars.filter(x=>x!==c);await save();go({tab:'veh'})}}
+
+const CATALOG={auto:{
+'Volkswagen':'Polo|Golf|Golf Variant|Golf GTI|ID.3|ID.4|ID.5|ID.7|ID. Buzz|T-Cross|T-Roc|Taigo|Tiguan|Touran|Passat|Passat Variant|Arteon|Touareg|up!|Caddy|Multivan|Transporter|California|Sharan|Scirocco|Beetle|Amarok|Crafter',
+'Audi':'A1|A3|A3 Sportback|A4|A4 Avant|A5|A6|A6 Avant|A7|A8|Q2|Q3|Q4 e-tron|Q5|Q7|Q8|e-tron GT|TT|R8',
+'BMW':'1er|2er|2er Active Tourer|3er|3er Touring|4er|5er|5er Touring|6er|7er|8er|X1|X2|X3|X4|X5|X6|X7|Z4|i3|i4|i5|i7|iX|iX1|iX3',
+'Mercedes-Benz':'A-Klasse|B-Klasse|C-Klasse|C-Klasse T-Modell|CLA|CLS|E-Klasse|E-Klasse T-Modell|S-Klasse|GLA|GLB|GLC|GLE|GLS|G-Klasse|EQA|EQB|EQC|EQE|EQS|V-Klasse|Vito|Sprinter|Citan|SLK / SLC|SL',
+'Opel':'Corsa|Astra|Astra Sports Tourer|Insignia|Mokka|Crossland|Grandland|Frontera|Zafira|Meriva|Adam|Karl|Combo|Vivaro|Movano',
+'Ford':'Fiesta|Focus|Focus Turnier|Mondeo|Puma|Kuga|EcoSport|Explorer|Mustang|Mustang Mach-E|S-Max|Galaxy|C-Max|B-Max|Ka|Transit|Transit Custom|Tourneo Connect|Tourneo Custom|Ranger',
+'Skoda':'Fabia|Scala|Octavia|Octavia Combi|Superb|Superb Combi|Kamiq|Karoq|Kodiaq|Enyaq|Elroq|Citigo|Rapid|Yeti|Roomster',
+'Seat':'Ibiza|Leon|Leon Sportstourer|Arona|Ateca|Tarraco|Alhambra|Mii|Toledo|Altea',
+'Cupra':'Born|Formentor|Leon|Ateca|Tavascan|Terramar',
+'Toyota':'Aygo|Aygo X|Yaris|Yaris Cross|Corolla|Corolla Touring Sports|C-HR|RAV4|Prius|Camry|bZ4X|Land Cruiser|Hilux|Proace|Proace City|Auris|Verso',
+'Renault':'Clio|Captur|Megane|Megane E-Tech|Austral|Arkana|Kadjar|Scenic|Espace|Twingo|Zoe|R5|Kangoo|Trafic|Master',
+'Peugeot':'108|208|e-208|308|308 SW|408|508|2008|3008|5008|Rifter|Partner|Expert|Boxer',
+'Citroën':'C1|C3|C3 Aircross|C4|C4 X|C5 Aircross|C5 X|Berlingo|SpaceTourer|Jumpy|Jumper|Ami',
+'Fiat':'500|500e|500X|600|Panda|Tipo|Punto|Doblò|Ducato|Fiorino',
+'Hyundai':'i10|i20|i30|i30 Kombi|Bayon|Kona|Tucson|Santa Fe|Ioniq|Ioniq 5|Ioniq 6|ix35|Staria',
+'Kia':'Picanto|Rio|Ceed|Ceed Sportswagon|ProCeed|XCeed|Stonic|Niro|Sportage|Sorento|Soul|EV3|EV6|EV9',
+'Mazda':'Mazda2|Mazda3|Mazda6|CX-3|CX-30|CX-5|CX-60|CX-80|MX-5|MX-30',
+'Nissan':'Micra|Juke|Qashqai|X-Trail|Leaf|Ariya|Navara|Townstar|Primastar',
+'Honda':'Jazz|Civic|HR-V|CR-V|ZR-V|e:Ny1|Honda e',
+'Volvo':'EX30|EX40|EX90|XC40|XC60|XC90|V40|V60|V90|S60|S90',
+'Dacia':'Sandero|Sandero Stepway|Logan|Duster|Bigster|Jogger|Spring|Lodgy|Dokker',
+'Mini':'Cooper 3-Türer|Cooper 5-Türer|Clubman|Countryman|Cabrio|Aceman',
+'Porsche':'911|718 Boxster|718 Cayman|Cayenne|Macan|Panamera|Taycan',
+'Tesla':'Model 3|Model Y|Model S|Model X',
+'Suzuki':'Swift|Ignis|Vitara|S-Cross|Jimny|Across|Swace|Baleno',
+'Mitsubishi':'Space Star|Colt|ASX|Eclipse Cross|Outlander|L200',
+'Smart':'fortwo|forfour|#1|#3',
+'Jeep':'Avenger|Renegade|Compass|Wrangler|Grand Cherokee',
+'Land Rover':'Defender|Discovery|Discovery Sport|Range Rover|Range Rover Sport|Range Rover Evoque|Range Rover Velar',
+'Alfa Romeo':'Junior|Giulietta|MiTo|Giulia|Stelvio|Tonale',
+'Subaru':'Impreza|XV|Crosstrek|Forester|Outback|Solterra',
+'Lexus':'CT|UX|NX|RX|ES|IS|LBX',
+'Polestar':'2|3|4',
+'MG':'MG3|MG4|MG5|ZS|HS|Marvel R|Cyberster',
+'BYD':'Dolphin|Dolphin Surf|Atto 2|Atto 3|Seal|Seal U|Sealion 7',
+'DS':'DS 3|DS 4|DS 7|DS 9'},
+moto:{
+'Yamaha':'MT-125|MT-03|MT-07|MT-09|MT-10|Tracer 7|Tracer 9|Ténéré 700|XSR125|XSR700|XSR900|R125|R3|R7|R1|NMAX|XMAX|TMAX|Tricity',
+'Kawasaki':'Z125|Z500|Z650|Z900|Z H2|Ninja 125|Ninja 500|Ninja 650|Ninja ZX-6R|Ninja ZX-10R|Versys 650|Versys 1000|Vulcan S|Eliminator|KLX',
+'Honda':'CB125R|MSX125|CB500F|CB500 Hornet|CB650R|CBR500R|CBR650R|CB750 Hornet|CB1000R|CBR1000RR|NC750X|Transalp|Africa Twin|Rebel 500|Rebel 1100|Gold Wing|Forza|PCX|SH|X-ADV',
+'BMW':'G 310 R|G 310 GS|F 800 GS|F 900 R|F 900 XR|F 900 GS|R 1250 GS|R 1300 GS|R 1250 RT|R 1300 RT|R 12|R nineT|S 1000 R|S 1000 RR|M 1000 RR|K 1600|C 400 X|CE 04',
+'KTM':'125 Duke|390 Duke|790 Duke|890 Duke|990 Duke|1290 Super Duke R|390 Adventure|790 Adventure|890 Adventure|1290 Super Adventure|RC 125|RC 390|690 SMC R|EXC|SX',
+'Ducati':'Monster|Scrambler|Hypermotard|Panigale V2|Panigale V4|Streetfighter V2|Streetfighter V4|Multistrada V2|Multistrada V4|DesertX|Diavel|XDiavel',
+'Triumph':'Speed 400|Scrambler 400 X|Trident 660|Tiger Sport 660|Street Triple|Speed Triple|Tiger 900|Tiger 1200|Bonneville T100|Bonneville T120|Speed Twin|Scrambler 1200|Thruxton|Rocket 3',
+'Harley-Davidson':'Nightster|Sportster S|Street Bob|Fat Bob|Fat Boy|Low Rider|Heritage Classic|Breakout|Road King|Street Glide|Road Glide|Pan America',
+'Suzuki':'GSX-S125|SV650|GSX-8S|GSX-8R|GSX-S1000|GSX-R1000|V-Strom 650|V-Strom 800|V-Strom 1050|Hayabusa|Burgman',
+'Aprilia':'RS 125|Tuono 125|RS 457|RS 660|Tuono 660|Tuareg 660|RSV4|Tuono V4|SR GT',
+'Husqvarna':'Svartpilen 125|Svartpilen 401|Vitpilen 401|Svartpilen 801|Vitpilen 801|Norden 901|701 Enduro|701 Supermoto',
+'Moto Guzzi':'V7|V85 TT|V100 Mandello|Stelvio',
+'Royal Enfield':'Hunter 350|Classic 350|Meteor 350|Bullet 350|Himalayan|Interceptor 650|Continental GT 650|Super Meteor 650',
+'MV Agusta':'Brutale|Dragster|F3|Superveloce|Turismo Veloce|Enduro Veloce',
+'Benelli':'Leoncino|TRK 502|TRK 702|752 S|BN 125',
+'Vespa':'Primavera|Sprint|GTS|GTV|Elettrica',
+'Piaggio':'Liberty|Medley|Beverly|MP3|1',
+'Kymco':'Agility|Like|People|X-Town|AK 550',
+'Zontes':'125|350|703',
+'CFMOTO':'300NK|450SR|450MT|700CL-X|800MT|800NK',
+'Indian':'Scout|Chief|FTR|Chieftain'}};
+// Marke/Modell als Auswahl; „Andere …“ blendet ein Eingabefeld ein
+const OTHER='__other';
+function opts(list,cur,ph){return `<option value="">${ph}</option>`+list.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('')+`<option value="${OTHER}">Andere … (selbst eintippen)</option>`}
+function setupPicker(s,type){const ms=s.querySelector('#makeSel'),md=s.querySelector('#modelSel'),mi=s.querySelector('#make'),di=s.querySelector('#model');s._ptype=type;
+ ms.onchange=()=>{if(ms.value===OTHER){mi.style.display='';mi.value='';mi.focus()}else{mi.style.display='none';mi.value=ms.value}di.value='';fillModels(s)};
+ md.onchange=()=>{if(md.value===OTHER){di.style.display='';di.value='';di.focus()}else{di.style.display='none';di.value=md.value}};
+ syncPicker(s)}
+function fillModels(s){const md=s.querySelector('#modelSel'),di=s.querySelector('#model'),mi=s.querySelector('#make');const list=(CATALOG[s._ptype]||{})[mi.value];
+ if(!list){md.style.display='none';di.style.display='';return}const L=list.split('|');md.style.display='';
+ const known=!di.value||L.includes(di.value);md.innerHTML=opts(L,di.value,'Modell wählen');if(!known){md.value=OTHER;di.style.display=''}else di.style.display='none'}
+function syncPicker(s){const ms=s.querySelector('#makeSel'),mi=s.querySelector('#make');const brands=Object.keys(CATALOG[s._ptype]||{}).sort((a,b)=>a.localeCompare(b,'de'));
+ const hit=brands.find(b=>b.toLowerCase()===mi.value.trim().toLowerCase()||(b==='Volkswagen'&&/^vw$/i.test(mi.value.trim())));if(hit)mi.value=hit;
+ ms.innerHTML=opts(brands,mi.value,'Marke wählen');if(mi.value&&!hit){ms.value=OTHER;mi.style.display=''}else mi.style.display='none';fillModels(s)}
 
 // ---------- Fahrzeugschein: Text per iPhone-Texterkennung (Live Text) einfügen ----------
 // Online-Texterkennung über OCR.space (kostenloser Schlüssel)
@@ -430,7 +504,7 @@ function pickDest(s,t,btn){s.querySelectorAll('#chips button').forEach(x=>x.styl
   else if(k==='hsn')v=t.replace(/\D/g,'').slice(0,4);
   else if(k==='make'||k==='model'||k==='name')v=/^[A-ZÄÖÜ0-9 \-]+$/.test(t)?nice(t):t;
   else if(k==='plate')v=t.toUpperCase();
-  inp.value=v;inp.style.boxShadow='0 0 0 2px var(--pri)';setTimeout(()=>inp.style.boxShadow='',1200);btn.style.opacity='.45';btn.style.outline='';d.innerHTML='';toast(`${DEST.find(x=>x[0]===k)[1]}: ${v}`)})}
+  inp.value=v;if(k==='make'||k==='model')syncPicker(s);inp.style.boxShadow='0 0 0 2px var(--pri)';setTimeout(()=>inp.style.boxShadow='',1200);btn.style.opacity='.45';btn.style.outline='';d.innerHTML='';toast(`${DEST.find(x=>x[0]===k)[1]}: ${v}`)})}
 function fillFromText(s,text){const found=parseSchein(text||'');let n=0;
  for(const [k,v] of Object.entries(found)){const i=s.querySelector('#'+k);if(v&&i){i.value=v;n++}}
  s.querySelector('#scanst').textContent=n?`✅ ${n} Feld(er) ausgefüllt – bitte kurz prüfen.`:'Im Text wurde nichts erkannt. Hast du den ganzen Text kopiert?';
