@@ -1,3 +1,3 @@
-# Auto-Wartung
+# GarageBook
 
 Web-App fürs iPhone: Fahrzeuge, Wartungsintervalle, Service-Historie. Daten bleiben lokal auf dem Gerät.

@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Wartung">
+<meta name="apple-mobile-web-app-title" content="GarageBook">
 <meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Auto-Wartung</title>
+<title>GarageBook</title>
 <style>
 :root{--bg:#f2f4f7;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e7eb;--pri:#0f766e;--priT:#fff;--soft:#e8eef0;--red:#dc2626;--redS:#fee2e2;--amb:#b45309;--ambS:#fef3c7;--grn:#15803d;--grnS:#dcfce7;--unkS:#eef1f4;--tab:#ffffffee;--shadow:0 1px 2px #0000000d,0 1px 8px #0000000a}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0f14;--card:#161b22;--ink:#e6edf3;--mut:#8b98a8;--line:#262d36;--pri:#2dd4bf;--priT:#04201c;--soft:#222a33;--red:#f87171;--redS:#3b1518;--amb:#fbbf24;--ambS:#3a2a0a;--grn:#4ade80;--grnS:#0f2e1a;--unkS:#1d242c;--tab:#11161ccc;--shadow:none}}
@@ -301,13 +301,13 @@ function renderSettings(){
  <div class="sec-t">Zahl am App-Icon</div><div class="card"><div class="row"><div><b>Fällige Punkte am Icon zeigen</b><div class="mut">${!sa?'Geht, sobald die App auf dem Home-Bildschirm liegt.':canBadge?'Das iPhone fragt einmal nach Mitteilungen. Die Zahl aktualisiert sich beim Öffnen der App.':'Dieses Gerät unterstützt das nicht.'}</div></div><button id="bdg" class="${settings.badge?'sec':''}" style="flex:none" ${!canBadge||!sa?'disabled':''}>${settings.badge?'Ausschalten':'Einschalten'}</button></div></div>
  <div class="sec-t">Daten</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu eine Sicherung und leg sie in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Sicherung exportieren</button><button class="sec full" id="imp" style="margin-top:8px">Sicherung importieren</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">Auto-Wartung · Version 1.2.2</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.3</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
  $('#exp').onclick=exportBackup;$('#imp').onclick=importBackup}
 async function exportBackup(){const photos={};for(const c of cars)for(const p of allPhotoIds(c))photos[p]=await phGet(p);
- const file=new File([JSON.stringify({app:'auto-wartung',v:1,date:today(),cars,settings,photos})],`auto-wartung-${today()}.json`,{type:'application/json'});
+ const file=new File([JSON.stringify({app:'auto-wartung',v:1,date:today(),cars,settings,photos})],`garagebook-${today()}.json`,{type:'application/json'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}
 function importBackup(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!Array.isArray(d.cars))throw 0;
