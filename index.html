@@ -14,83 +14,102 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>GarageBook</title>
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e5e7eb;--pri:#0f766e;--priT:#fff;--soft:#e8eef0;--red:#dc2626;--redS:#fee2e2;--amb:#b45309;--ambS:#fef3c7;--grn:#15803d;--grnS:#dcfce7;--unkS:#eef1f4;--tab:#ffffffee;--shadow:0 1px 2px #0000000d,0 1px 8px #0000000a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f14;--card:#161b22;--ink:#e6edf3;--mut:#8b98a8;--line:#262d36;--pri:#2dd4bf;--priT:#04201c;--soft:#222a33;--red:#f87171;--redS:#3b1518;--amb:#fbbf24;--ambS:#3a2a0a;--grn:#4ade80;--grnS:#0f2e1a;--unkS:#1d242c;--tab:#11161ccc;--shadow:none}}
-:root[data-theme=dark]{--bg:#0b0f14;--card:#161b22;--ink:#e6edf3;--mut:#8b98a8;--line:#262d36;--pri:#2dd4bf;--priT:#04201c;--soft:#222a33;--red:#f87171;--redS:#3b1518;--amb:#fbbf24;--ambS:#3a2a0a;--grn:#4ade80;--grnS:#0f2e1a;--unkS:#1d242c;--tab:#11161ccc;--shadow:none}
+:root{--round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--bg:#F3F4F6;--card:#fff;--card2:#ECEEF2;--soft:#ECEEF2;--ink:#0F1218;--mut:#59616E;--line:#E2E5EA;--red:#DC2626;--redS:#FEE2E2;--amb:#B45309;--ambS:#FEF3C7;--grn:#15803D;--grnS:#DCFCE7;--unkS:#ECEEF2;--tab:#ffffffdd;--shadow:0 1px 2px #0000000a,0 6px 20px #0000000a;--acc:#FF8A3D;--accT:#1A0E05;--pri:var(--priD,#C2410C)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B0D11;--card:#15181E;--card2:#1E222A;--soft:#1E222A;--ink:#F2F4F7;--mut:#9AA3AF;--line:#262B34;--red:#FF6B6B;--redS:#3A1517;--amb:#F5B841;--ambS:#3A2A10;--grn:#3DD68C;--grnS:#10301F;--unkS:#1E222A;--tab:#181C23e8;--shadow:none;--pri:var(--priL,#FF8A3D)}}
+:root[data-theme=dark]{--bg:#0B0D11;--card:#15181E;--card2:#1E222A;--soft:#1E222A;--ink:#F2F4F7;--mut:#9AA3AF;--line:#262B34;--red:#FF6B6B;--redS:#3A1517;--amb:#F5B841;--ambS:#3A2A10;--grn:#3DD68C;--grnS:#10301F;--unkS:#1E222A;--tab:#181C23e8;--shadow:none;--pri:var(--priL,#FF8A3D)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
-body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;color:var(--ink);padding-top:env(safe-area-inset-top);padding-bottom:calc(env(safe-area-inset-bottom) + 78px);-webkit-user-select:none;user-select:none}
+body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;color:var(--ink);padding-top:env(safe-area-inset-top);padding-bottom:calc(env(safe-area-inset-bottom) + 104px);-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:6px;padding:10px 16px 8px;min-height:52px}
-header h1{font-size:28px;letter-spacing:-.02em;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header.sub h1{font-size:20px}
+.si{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 16px 8px;min-height:58px}
+header h1{font-family:var(--round);font-size:32px;font-weight:800;letter-spacing:-.02em;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.sub h1{font-size:20px;font-weight:700}
+.back{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:0;display:flex;align-items:center;justify-content:center;flex:none}.back svg{width:20px;height:20px}
 main{padding:0 16px;max-width:680px;margin:0 auto}
-.card{background:var(--card);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:var(--shadow)}
-.sec-t{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 4px 8px;font-weight:600}
-button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--pri);color:var(--priT);font-weight:600;cursor:pointer}
+.date{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:0 2px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 12px;box-shadow:var(--shadow)}
+.sec-t{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 4px 8px;font-weight:700}
+button,.lbtn{font:inherit;border:0;border-radius:14px;padding:12px 16px;background:var(--acc);color:var(--accT);font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;text-align:center}
 button:disabled{opacity:.4}
-button.sec{background:var(--soft);color:var(--ink)} button.del{background:var(--redS);color:var(--red)} button.link{background:none;color:var(--pri);padding:6px 8px}
-button.full{width:100%}
+button.sec{background:var(--card2);color:var(--ink)} button.del{background:var(--redS);color:var(--red)} button.link{background:none;color:var(--pri);padding:6px 8px}
+button.full,.lbtn.full{width:100%;display:flex}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.wrap{flex-wrap:wrap}
 .mut{color:var(--mut);font-size:14px}
-.veh{display:flex;gap:12px;align-items:center;cursor:pointer}
-.thumb{width:76px;height:58px;border-radius:12px;object-fit:cover;background:var(--soft);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px}
-.item{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.item:first-child{border-top:0;padding-top:2px}
-.dot{width:11px;height:11px;border-radius:50%;flex:none}.d-over{background:var(--red)}.d-soon{background:var(--amb)}.d-ok{background:var(--grn)}.d-unk{background:var(--mut);opacity:.5}
+.num,.bign{font-family:var(--round);font-variant-numeric:tabular-nums}
+.bign{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.veh{display:flex;gap:14px;align-items:center;cursor:pointer}
+.thumb{width:72px;height:72px;border-radius:18px;object-fit:cover;background:var(--card2);flex:none;display:flex;align-items:center;justify-content:center;color:#fff}.thumb svg{width:34px;height:34px}
+.item{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.item:first-child{border-top:0;padding-top:2px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.d-over{background:var(--red)}.d-soon{background:var(--amb)}.d-ok{background:var(--grn)}.d-unk{background:var(--mut);opacity:.5}
 .item .t{flex:1;min-width:0}.item b{display:block;font-weight:600}
-.pill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
 .p-over{background:var(--redS);color:var(--red)}.p-soon{background:var(--ambS);color:var(--amb)}.p-ok{background:var(--grnS);color:var(--grn)}.p-unk{background:var(--unkS);color:var(--mut)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.tile{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer}
-.tile .big{font-size:22px;font-weight:700;letter-spacing:-.01em}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.quick button{padding:14px 10px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer;min-width:0}
+.tile .big{font-family:var(--round);font-size:18px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .mut{font-size:12px}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 5px}
-input,textarea,select{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);-webkit-appearance:none;appearance:none}
-input[type=date],input[type=month]{min-height:46px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+input[type=date],input[type=month]{min-height:48px}
 textarea{min-height:70px}
-.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}.seg button{flex:1;background:none;color:var(--ink);padding:8px;font-weight:500}.seg button.on{background:var(--card);box-shadow:var(--shadow);font-weight:700}
-.hero{width:100%;height:210px;object-fit:cover;border-radius:16px;margin-bottom:12px;display:block}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv .k{color:var(--mut)}.kv .v{text-align:right;word-break:break-all}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer}
-.sheet{position:fixed;inset:0;background:#0008;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
-.sheet>div{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);animation:up .2s ease-out}
+.seg{display:flex;background:var(--card2);border-radius:16px;padding:4px;gap:4px}.seg button{flex:1;background:none;color:var(--mut);padding:9px 4px;font-weight:600;font-size:14px;border-radius:12px}.seg button.on{background:var(--acc);color:var(--accT)}
+.hero{width:100%;height:210px;object-fit:cover;border-radius:22px;margin-bottom:12px;display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px}.kv .k{color:var(--mut)}.kv .v{text-align:right;word-break:break-word}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:pointer}
+.sheet{position:fixed;inset:0;background:#000a;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet>div{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 18px);animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.5}}@keyframes fade{from{opacity:0}}
-.sheet h3{margin:0 44px 4px 0;font-size:21px}
-.x{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--ink);padding:0;font-size:16px;line-height:34px;margin-top:-4px}
+.sheet h3{font-family:var(--round);margin:0 44px 4px 0;font-size:22px;font-weight:800}
+.x{width:34px;height:34px;border-radius:50%;background:var(--card2);color:var(--ink);padding:0;font-size:15px;line-height:34px;margin-top:-4px}
 .cp{cursor:pointer}
-.chk{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line);color:var(--ink);font-size:16px;margin:0}.chk:first-child{border-top:0}.chk input{width:22px;height:22px;flex:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--pri)}
-.empty{text-align:center;color:var(--mut);padding:40px 10px}
-.hint{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.chk{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line);color:var(--ink);font-size:16px;margin:0}.chk:first-child{border-top:0}.chk input{width:22px;height:22px;flex:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--acc)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}.empty .bigi{width:84px;height:84px;border-radius:28px;margin:0 auto 14px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--pri);display:flex;align-items:center;justify-content:center}.empty .bigi svg{width:44px;height:44px}
+.hint{background:var(--card2);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:12px}
 .hist{padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.hist:first-child{border-top:0;padding-top:2px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--tab);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(env(safe-area-inset-bottom) + 4px)}
-nav button{flex:1;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-size:11px;font-weight:600;border-radius:10px}
-nav button svg{width:26px;height:26px}nav button.on{color:var(--pri)}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:0 auto;z-index:30;background:var(--tab);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--line);border-radius:30px;display:flex;padding:6px;box-shadow:0 10px 30px #00000030}
+nav button{flex:1;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;font-size:11px;font-weight:600;border-radius:24px}
+nav button svg{width:24px;height:24px}nav button.on{color:var(--pri);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
 .badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;font-weight:700;text-align:center;margin-left:6px;vertical-align:2px}
-.hero2{background:linear-gradient(135deg,var(--pri),color-mix(in srgb,var(--pri) 55%,#0f172a));color:#fff;border-radius:20px;padding:16px 16px 14px;margin:4px 0 14px;cursor:pointer;position:relative;overflow:hidden}
-.hero2.over{background:linear-gradient(135deg,#dc2626,#7f1d1d)}.hero2.soon{background:linear-gradient(135deg,#d97706,#78350f)}
-.hero2 .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;font-weight:700}.hero2 .n{font-size:21px;font-weight:700;margin:4px 0 2px}
-.hero2 .c{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.hero2 .s{font-size:14px;opacity:.85}
-.bar{height:6px;border-radius:99px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;border-radius:99px;background:currentColor}
-.hero2 .bar{background:#ffffff40}.hero2 .bar>i{background:#fff}
-.acts{display:flex;justify-content:space-around;margin:0 0 16px}.acts button{background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0}
-.acts button span{width:56px;height:56px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--line)}
-.garage{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 6px;padding:0 16px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.garage::-webkit-scrollbar{display:none}
-.gcar{flex:0 0 78%;scroll-snap-align:start;height:150px;border-radius:18px;background:var(--soft) center/cover no-repeat;position:relative;overflow:hidden;cursor:pointer;box-shadow:var(--shadow)}.gcar.solo{flex-basis:100%}
-.gcar .ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#000a);padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
-.gcar .emo{position:absolute;top:22px;left:0;right:0;text-align:center;font-size:54px}
-.gcar .km{font-size:20px;font-weight:800}.gcar .tag{position:absolute;top:10px;right:10px;background:#000a;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px}
-.gcar .kmb{position:absolute;top:10px;left:10px;background:#fff;color:#0f172a;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;border:0}
-.stats{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
-.stats>div{padding:12px 14px;border-color:var(--line);border-style:solid;border-width:0}.stats>div:nth-child(odd){border-right-width:1px}.stats>div:nth-child(-n+2){border-bottom-width:1px}
-.stats b{display:block;font-size:19px;letter-spacing:-.01em}
-.h2{font-size:19px;font-weight:700;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}.h2 small{font-size:13px;color:var(--mut);font-weight:500}
-.status-ok{display:flex;gap:12px;align-items:center}.status-ok .ico{font-size:30px}
+.bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;border-radius:99px;background:currentColor}
+.h2{font-family:var(--round);font-size:20px;font-weight:800;margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:center}.h2 small{font-family:-apple-system,system-ui,sans-serif;font-size:13px;color:var(--mut);font-weight:500}
+.ring{position:relative;flex:none}.ring svg{display:block;transform:rotate(-90deg)}.ring circle{transition:stroke-dasharray .6s ease}.ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .rv{font-family:var(--round);font-size:25px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.ring .ru{font-size:11px;color:var(--mut);margin-top:4px;font-weight:600}
+.hero3{display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px;margin:0 0 12px;cursor:pointer;box-shadow:var(--shadow)}
+.hero3 .k{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pri)}.hero3.over .k{color:var(--red)}.hero3.soon .k{color:var(--amb)}
+.hero3 .n{font-family:var(--round);font-size:20px;font-weight:800;line-height:1.2;margin:5px 0 3px}
+.hero3 button{margin-top:12px;padding:10px 16px;border-radius:99px;font-size:14px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.qa button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;height:80px;flex-direction:column;gap:7px;font-size:12px;font-weight:600;padding:0;box-shadow:var(--shadow)}
+.qa svg{width:25px;height:25px;color:var(--pri)}
+.ic{width:46px;height:46px;border-radius:15px;background:color-mix(in srgb,var(--acc) 17%,transparent);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none}.ic svg{width:23px;height:23px}
+.park{display:flex;gap:12px;align-items:center}.park .lbtn{padding:10px 14px;border-radius:99px;font-size:14px;flex:none}
+.garage{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 4px;padding:0 16px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.garage::-webkit-scrollbar{display:none}
+.gcar{flex:0 0 80%;scroll-snap-align:start;height:172px;border-radius:26px;background:var(--card2) center/cover no-repeat;position:relative;overflow:hidden;cursor:pointer;border:1px solid var(--line)}.gcar.solo{flex-basis:100%}
+.gcar .ov,.chero .ov{position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000c);padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.big-ic{position:absolute;right:-14px;top:6px;color:#fff;opacity:.22}.big-ic svg{width:150px;height:150px}
+.gcar b{font-family:var(--round);font-size:21px;font-weight:800}.gcar .km{font-family:var(--round);font-size:15px;font-weight:700;opacity:.92;font-variant-numeric:tabular-nums}
+.tag{position:absolute;z-index:2;top:12px;left:12px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;color:#fff;display:inline-flex;gap:4px;align-items:center}
+.gb{position:absolute;z-index:2;top:10px;right:10px;display:flex;gap:6px}.gb button{background:#ffffffeb;color:#0f172a;font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stats>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow);cursor:default}
+.stats b{display:block;font-family:var(--round);font-size:21px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+.chart{display:flex;align-items:stretch;gap:5px;height:110px;margin-top:14px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.chart i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--acc) 38%,transparent)}.chart div.cur i{background:var(--acc)}
+.chart span{font-size:10px;color:var(--mut);font-weight:600}
+.chero{position:relative;height:240px;border-radius:28px;overflow:hidden;background:var(--card2) center/cover no-repeat;margin-bottom:12px}
+.chero h2{font-family:var(--round);font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0 0;line-height:1.1}.chero .cs{font-size:13px;opacity:.85}
+.chero .phb{position:absolute;top:12px;right:12px;background:#ffffffeb;color:#0f172a;font-size:13px;padding:8px 12px;border-radius:99px}
+
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;text-align:center}.sw small{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.sw button{width:48px;height:48px;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px #0000001f}.sw button.on{outline:3px solid var(--ink);outline-offset:3px}.sw button svg{width:22px;height:22px}
+.sw.small{grid-template-columns:repeat(5,1fr)}.sw.small button{width:38px;height:38px}
 </style>
 </head>
 <body>
-<header id="hdr"><button class="link" id="back" style="display:none;font-size:17px;padding:6px 10px 6px 0;white-space:nowrap">‹ Zurück</button><h1 id="title">Übersicht</h1><span id="hdrR"></span></header>
+<header id="hdr"><button class="back" id="back" aria-label="Zurück" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1 id="title">Übersicht</h1><span id="hdrR"></span></header>
 <main id="app"></main>
 <nav id="nav">
  <button data-tab="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Übersicht</button>
@@ -106,8 +125,13 @@ const DB=new Promise((res,rej)=>{const r=indexedDB.open('autowartung',1);r.onupg
 const tx=async(s,m,f)=>{const d=await DB;return new Promise((res,rej)=>{const t=d.transaction(s,m);const q=f(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 const kvGet=k=>tx('kv','readonly',s=>s.get(k)),kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
 const phGet=k=>tx('photos','readonly',s=>s.get(k)),phSet=(k,v)=>tx('photos','readwrite',s=>s.put(v,k)),phDel=k=>tx('photos','readwrite',s=>s.delete(k));
-let cars=[],settings={soonDays:30,soonKm:1000,badge:false,theme:'auto',kmRemind:14};
-const applyTheme=()=>{const t=settings.theme||'auto';const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;r.style.colorScheme=t==='auto'?'light dark':t};
+let cars=[],settings={soonDays:30,soonKm:1000,badge:false,theme:'auto',kmRemind:14,accent:'orange'};
+const ACCENTS=[['orange','Orange','#FF8A3D','#C2410C','#1A0E05'],['teal','Türkis','#2DD4BF','#0F766E','#04201C'],['lime','Limette','#A3E635','#4D7C0F','#142004'],['blue','Blau','#60A5FA','#1D4ED8','#051A33'],
+ ['violet','Violett','#A78BFA','#6D28D9','#160B33'],['pink','Pink','#F472B6','#BE185D','#33061B'],['red','Rot','#F87171','#B91C1C','#330707'],['gold','Gold','#FBBF24','#A16207','#2A1C02']];
+const CARCOLORS=[['#475569','Grau'],['#111827','Schwarz'],['#D1D5DB','Weiß/Silber'],['#B91C1C','Rot'],['#1D4ED8','Blau'],['#0F766E','Grün'],['#CA8A04','Gelb'],['#EA580C','Orange'],['#6D28D9','Lila'],['#7C2D12','Braun']];
+const applyTheme=()=>{const t=settings.theme||'auto';const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.dataset.theme=t;r.style.colorScheme=t==='auto'?'light dark':t;
+ const a=ACCENTS.find(x=>x[0]===settings.accent)||ACCENTS[0];r.style.setProperty('--acc',a[2]);r.style.setProperty('--priL',a[2]);r.style.setProperty('--priD',a[3]);r.style.setProperty('--accT',a[4]);
+ const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=dark?'#0B0D11':'#F3F4F6')};
 const save=async()=>{await kvSet('cars',cars);await kvSet('settings',settings);updateBadge()};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 
@@ -126,7 +150,24 @@ const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2400)};
 const num=v=>{if(v===''||v==null)return null;let s=String(v).trim().replace(/\s|€/g,'');if(!s)return null;if(/,/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return isNaN(n)?null:n};
 const vName=c=>c.name||[c.make,c.model].filter(Boolean).join(' ')||'Fahrzeug';
-const vIcon=c=>c.type==='moto'?'🏍️':'🚗';
+const I={
+ wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+ fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 7h4"/>',
+ gauge:'<path d="M12 13l4-4M3.3 17a9 9 0 1 1 17.4 0"/><circle cx="12" cy="13" r="1"/>',
+ pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ car:'<path d="M5 17h14M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+ moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M14.5 10.5L13 6h3M9.5 10.5L8 8H5"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ route:'<path d="M3 11l18-8-8 18-2-8z"/>',
+ chev:'<path d="M15 18l-6-6 6-6"/>',
+ right:'<path d="M9 6l6 6-6 6"/>',
+ cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+ alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const ico=(n,cls='')=>`<svg class="si ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const vIcon=c=>ico(c.type==='moto'?'moto':'car');
 const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 
 const DEFAULTS={
@@ -170,7 +211,7 @@ function due(c,t){
  const eff=[daysLeft,estDays].filter(x=>x!=null),minDays=eff.length?Math.min(...eff):null;
  let st='ok';
  if((daysLeft!=null&&daysLeft<=0)||(kmLeft!=null&&kmLeft<=0))st='over';
- else if((daysLeft!=null&&daysLeft<=settings.soonDays)||(kmLeft!=null&&kmLeft<=settings.soonKm))st='soon';
+ else if((daysLeft!=null&&daysLeft<=Math.min(settings.soonDays,t.months?t.months*7.6:1e9))||(kmLeft!=null&&kmLeft<=Math.min(settings.soonKm,t.km?t.km*0.25:1e9)))st='soon';
  const parts=[];
  if(kmLeft!=null)parts.push(kmLeft<=0?`${fmtKm(-kmLeft)} drüber`:`noch ${fmtKm(kmLeft)}`);
  if(dDate)parts.push(daysLeft<=0?`fällig seit ${fmtD(dDate)}`:`bis ${fmtD(dDate)}`);
@@ -238,110 +279,159 @@ async function render(keepScroll){
  window.scrollTo(0,keepScroll?y:0)}
 const refresh=()=>render(true);
 
-// ---------- Dashboard ----------
+// ---------- Übersicht ----------
+const ST_COL={over:'#DC2626',soon:'#B45309',ok:'#15803D'};
+function ring(pct,st,size,sw,inner=''){const r=(size-sw)/2,C=2*Math.PI*r,p=Math.max(0,Math.min(1,st==='over'?1:pct??0));
+ const col={over:'var(--red)',soon:'var(--amb)',ok:'var(--grn)',acc:'var(--acc)'}[st]||'var(--mut)';
+ return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${sw}"/>${p>0?`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg>${inner?`<div class="rc">${inner}</div>`:''}</div>`}
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} Tag${Math.round(m/1440)>1?'en':''}`};
+const mapsUrl=p=>`https://maps.apple.com/?daddr=${p.lat},${p.lng}&dirflg=w`;
+const chainTask=c=>c.type==='moto'?c.tasks.find(t=>/^Kette (reinigen|schmieren)/i.test(t.name)):null;
+function doItem(x){const c=x.c;if(x.kind==='task')serviceSheet(c,null,x.t.id);else if(x.kind==='tire')tireSheet(c,x.pos);else if(x.kind==='km')kmSheet(c);else deadlineSheet(c,x.kind)}
+function costMonths(list){const n=new Date(),out=[];for(let i=11;i>=0;i--){const d=new Date(n.getFullYear(),n.getMonth()-i,1);out.push({k:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,l:d.toLocaleDateString('de-DE',{month:'narrow'}),v:0})}
+ const add=(date,v)=>{const m=out.find(o=>date&&date.startsWith(o.k));if(m)m.v+=v||0};
+ for(const c of list){c.services.forEach(s=>add(s.date,s.cost));(c.fuels||[]).forEach(f=>add(f.date,f.cost))}return out}
+function chart(list){const m=costMonths(list),max=Math.max(...m.map(x=>x.v)),sum=m.reduce((a,x)=>a+x.v,0);if(!sum)return '';
+ return `<div class="card"><div class="row"><div><div class="mut">Ausgaben · letzte 12 Monate</div><div class="bign">${fmtEur(sum)}</div></div><div style="text-align:right;flex:none"><div class="mut">Ø pro Monat</div><div class="bign" style="font-size:18px">${fmtEur(sum/12)}</div></div></div>
+ <div class="chart" role="img" aria-label="Ausgaben pro Monat, Service und Tanken">${m.map((x,i)=>`<div class="${i===11?'cur':''}"><i style="height:${max?Math.max(3,x.v/max*82):3}%"></i><span>${x.l}</span></div>`).join('')}</div></div>`}
 async function renderDash(){
  setHeader('Übersicht');
- if(!cars.length){app.innerHTML=`<div class="empty"><div style="font-size:60px">🚗</div><p style="font-size:17px;color:var(--ink)"><b>Willkommen bei GarageBook!</b></p><p>Leg dein erstes Fahrzeug an.</p><button id="add">Fahrzeug anlegen</button></div>${installHint()}`;$('#add').onclick=()=>carSheet();return}
+ if(!cars.length){app.innerHTML=`<div class="empty"><div class="bigi">${ico('car')}</div><p style="font-size:19px;color:var(--ink);margin:0 0 6px"><b>Willkommen bei GarageBook!</b></p><p style="margin:0 0 18px">Leg dein erstes Auto oder Motorrad an.</p><button id="add">${ico('plus')} Fahrzeug anlegen</button></div>${installHint()}`;$('#add').onclick=()=>carSheet();return}
  const all=cars.flatMap(dueItems).filter(x=>x.d.st!=='unk'&&x.kind!=='km').sort((a,b)=>a.d.sort-b.d.sort);
  const top=all[0],due=allDue().filter(x=>x!==top&&!(top&&x.c===top.c&&x.name===top.name&&x.kind===top.kind));
- let h=`<div class="mut" style="margin:-4px 2px 10px">${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div>`;
- // Als Nächstes
- if(top){const d=top.d;let big,sub=d.label;
-  if(d.st==='over')big='Überfällig';
-  else if(d.kmLeft!=null&&(d.daysLeft==null||d.kmLeft<1500))big=`noch ${fmtKm(d.kmLeft)}`;
-  else if(d.daysLeft!=null)big=d.daysLeft>60?`in ${Math.round(d.daysLeft/30.4)} Monaten`:d.daysLeft===0?'heute':`in ${d.daysLeft} Tagen`;
-  else big=d.label;
-  h+=`<div class="hero2 ${d.st==='ok'?'':d.st}" data-c="${top.c.id}"><div class="k">Als Nächstes · ${vIcon(top.c)} ${esc(vName(top.c))}</div><div class="n">${esc(top.name)}</div><div class="c">${esc(big)}</div><div class="s">${esc(sub)}</div>${d.pct!=null?`<div class="bar"><i style="width:${Math.round(d.pct*100)}%"></i></div>`:''}</div>`}
- else h+=`<div class="hero2" data-c="${cars[0].id}"><div class="k">Als Nächstes</div><div class="n">Noch nichts geplant</div><div class="s">Tippe hier und trag ein, wann was zuletzt gemacht wurde. Dann zeigt die App hier den nächsten Termin.</div></div>`;
- // Schnellaktionen
- h+=`<div class="acts"><button id="qs"><span>🔧</span>Service</button><button id="qf"><span>⛽</span>Tanken</button><button id="qk"><span>📍</span>km-Stand</button><button id="qa"><span>＋</span>Fahrzeug</button></div>`;
- // Garage
- h+=`<div class="h2">Garage <small>${cars.length} Fahrzeug${cars.length>1?'e':''}</small></div><div class="garage">`;
- for(const c of cars){const img=await photoURL(c.cover);const dl=dueItems(c).filter(isDue),n=dl.length,ov=dl.some(x=>x.d.st==='over');
-  h+=`<div class="gcar${cars.length===1?' solo':''}" data-c="${c.id}" ${img?`style="background-image:url('${img}')"`:''}>${img?'':`<div class="emo">${vIcon(c)}</div>`}<button class="kmb" data-km="${c.id}">km</button>${n?`<span class="tag" style="background:${ov?'#dc2626':'#d97706'}">${ov?'⚠︎':'⏳'} ${n} fällig</span>`:'<span class="tag" style="background:#16a34a">✓ alles ok</span>'}<div class="ov"><b>${esc(vName(c))}</b><span class="km">${fmtKm(c.km)}</span></div></div>`}
+ let h=`<div class="date">${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div>`;
+ if(top){const d=top.d;let rv,ru;
+  if(d.st==='over'){rv='!';ru='überfällig'}
+  else if(d.kmLeft!=null&&(d.daysLeft==null||d.kmLeft<1500)){rv=Math.round(d.kmLeft).toLocaleString('de-DE');ru='km übrig'}
+  else if(d.daysLeft!=null){if(d.daysLeft>60){rv=Math.round(d.daysLeft/30.4);ru='Monate'}else{rv=d.daysLeft;ru=d.daysLeft===1?'Tag':'Tage'}}
+  else{rv='–';ru=''}
+  h+=`<div class="hero3 ${d.st==='ok'?'':d.st}" data-c="${top.c.id}">${ring(d.pct,d.st==='ok'?'acc':d.st,112,10,`<span class="rv"${String(rv).length>5?' style="font-size:21px"':''}>${esc(rv)}</span><span class="ru">${ru}</span>`)}
+  <div style="min-width:0"><div class="k">${d.st==='over'?'Überfällig':d.st==='soon'?'Bald fällig':'Als Nächstes'}</div><div class="n">${esc(top.name)}</div><div class="mut">${vIcon(top.c)} ${esc(vName(top.c))} · ${esc(d.label)}</div><button id="hdone">${ico(top.kind==='km'?'gauge':'check')} ${top.kind==='task'?'Erledigt':'Aktualisieren'}</button></div></div>`}
+ else h+=`<div class="hero3" data-c="${cars[0].id}">${ring(0,'unk',112,10,`<span class="rv">?</span>`)}<div><div class="k">Als Nächstes</div><div class="n">Noch nichts geplant</div><div class="mut">Tippe hier und trag ein, wann was zuletzt gemacht wurde.</div></div></div>`;
+ h+=`<div class="qa"><button id="qs">${ico('wrench')}Service</button><button id="qf">${ico('fuel')}Tanken</button><button id="qk">${ico('gauge')}km-Stand</button><button id="qp">${ico('pin')}Parken</button></div>`;
+ for(const c of cars.filter(c=>c.park))h+=`<div class="card park"><div class="ic">${ico('pin')}</div><div style="flex:1;min-width:0" class="cp" data-park="${c.id}"><b>${esc(vName(c))} geparkt</b><div class="mut">${ago(c.park.time)}${c.park.note?' · '+esc(c.park.note):''}</div></div><a class="lbtn" href="${mapsUrl(c.park)}" target="_blank" rel="noopener">${ico('route')} Route</a></div>`;
+ h+=`<div class="h2">Garage <button class="link" id="qa">${ico('plus')} Neu</button></div><div class="garage">`;
+ for(const c of cars){const img=await photoURL(c.cover);const dl=dueItems(c).filter(isDue),n=dl.length,ov=dl.some(x=>x.d.st==='over');const ch=chainTask(c);
+  h+=`<div class="gcar${cars.length===1?' solo':''}" data-c="${c.id}" style="${img?`background-image:url('${img}')`:`background:linear-gradient(150deg,${c.color||'#475569'},#0B0D11)`}">${img?'':`<div class="big-ic">${vIcon(c)}</div>`}
+  <span class="tag" style="background:${n?(ov?ST_COL.over:ST_COL.soon):ST_COL.ok}">${n?`${ico(ov?'alert':'clock')} ${n} fällig`:`${ico('check')} Alles ok`}</span>
+  <div class="gb">${ch?`<button data-chain="${c.id}" aria-label="Kette geschmiert">${ico('check')} Kette</button>`:''}<button data-km="${c.id}">${ico('gauge')} km</button></div>
+  <div class="ov"><b>${esc(vName(c))}</b><span class="km">${fmtKm(c.km)}${c.plate?' · '+esc(c.plate):''}</span></div></div>`}
  h+=`</div>`;
- // Bald fällig
  if(due.length){h+=`<div class="h2">Bald fällig <small>${due.length}</small></div><div class="card">`;
-  for(const x of due)h+=`<div class="item" data-c="${x.c.id}"><div class="t"><div class="row"><b>${esc(x.name)}</b><span class="pill p-${x.d.st}" style="flex:none">${STL[x.d.st]}</span></div><div class="mut">${cars.length>1?vIcon(x.c)+' '+esc(vName(x.c))+' · ':''}${esc(x.d.label)}</div>${x.d.pct!=null?`<div class="bar" style="color:var(--${x.d.st==='over'?'red':'amb'})"><i style="width:${Math.round(x.d.pct*100)}%"></i></div>`:''}</div></div>`;
+  for(const x of due)h+=`<div class="item" data-c="${x.c.id}"><span class="dot d-${x.d.st}"></span><div class="t"><div class="row"><b>${esc(x.name)}</b><span class="pill p-${x.d.st}" style="flex:none">${STL[x.d.st]}</span></div><div class="mut">${cars.length>1?esc(vName(x.c))+' · ':''}${esc(x.d.label)}</div>${x.d.pct!=null?`<div class="bar" style="color:var(--${x.d.st==='over'?'red':'amb'})"><i style="width:${Math.round(x.d.pct*100)}%"></i></div>`:''}</div></div>`;
   h+=`</div>`}
- // Zahlen
  const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c,year),0);
  const kpm=cars.reduce((a,c)=>{const k=kmPerDay(c);return k?a+k*30.4:a},0);
  const fsAll=cars.map(fuelStats).filter(f=>f.avg!=null);const avg=fsAll.length===1?fsAll[0].avg:null;
- h+=`<div class="h2">Zahlen</div><div class="stats"><div id="tcost"><span class="mut">Kosten ${year}</span><b>${fmtEur(cost)}</b></div><div><span class="mut">km pro Monat</span><b>${kpm?fmtKm(kpm):'–'}</b></div>
+ h+=`<div class="h2">Zahlen</div>${chart(cars)}<div class="stats"><div class="cp" id="tcost"><span class="mut">Kosten ${year}</span><b>${fmtEur(cost)}</b></div><div><span class="mut">km pro Monat</span><b>${kpm?fmtKm(kpm):'–'}</b></div>
   <div><span class="mut">Ø Verbrauch</span><b>${avg!=null?fmtL(avg)+' l':fsAll.length>1?'je Fahrzeug':'–'}</b></div><div><span class="mut">Versicherung/Monat</span><b>${fmtEur(cars.reduce((a,c)=>a+insMonthly(c),0))}</b></div></div>`;
  const open=cars.reduce((n,c)=>n+c.tasks.filter(t=>!t.lastDate&&t.lastKm==null).length,0);
- if(open)h+=`<div class="hint">ℹ️ Bei ${open} Wartungspunkt(en) fehlt noch „zuletzt gemacht“. Im Fahrzeug antippen und eintragen, dann rechnet die App sie mit.</div>`;
+ if(open)h+=`<div class="hint">Bei ${open} Wartungspunkt(en) fehlt noch „zuletzt gemacht“. Im Fahrzeug antippen und eintragen, dann rechnet die App sie mit.</div>`;
  h+=installHint();
  app.innerHTML=h;
  app.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>go({tab:'veh',id:e.dataset.c}));
  app.querySelectorAll('[data-km]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();kmSheet(cars.find(c=>c.id===e.dataset.km))});
- $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));$('#qf').onclick=()=>chooseCar(c=>fuelSheet(c));$('#qa').onclick=()=>carSheet();
+ app.querySelectorAll('[data-chain]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const c=cars.find(c=>c.id===e.dataset.chain);quickDone(c,chainTask(c))});
+ app.querySelectorAll('[data-park]').forEach(e=>e.onclick=()=>parkSheet(cars.find(c=>c.id===e.dataset.park)));
+ if($('#hdone'))$('#hdone').onclick=ev=>{ev.stopPropagation();doItem(top)};
+ $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));$('#qf').onclick=()=>chooseCar(c=>fuelSheet(c));$('#qp').onclick=()=>chooseCar(c=>parkSheet(c));$('#qa').onclick=()=>carSheet();
  $('#tcost').onclick=()=>go({tab:'hist'})}
+async function quickDone(c,t){if(!t)return;c.services.push({id:uid(),date:today(),km:c.km,taskIds:[t.id],note:'',cost:null,photos:[]});recompute(c);await save();refresh();toast(`„${t.name}“ eingetragen`)}
 function chooseCar(fn){if(cars.length===1)return fn(cars[0]);
- const s=sheet(`<h3>Welches Fahrzeug?</h3><div class="card" style="padding:4px 12px;margin-top:10px">${cars.map(c=>`<div class="item" data-c="${c.id}"><span style="font-size:24px">${vIcon(c)}</span><div class="t"><b>${esc(vName(c))}</b><div class="mut">${esc(c.plate)||'&nbsp;'}</div></div></div>`).join('')}</div>`);
+ const s=sheet(`<h3>Welches Fahrzeug?</h3><div class="card" style="padding:4px 14px;margin-top:10px">${cars.map(c=>`<div class="item" data-c="${c.id}"><div class="ic" style="width:40px;height:40px">${vIcon(c)}</div><div class="t"><b>${esc(vName(c))}</b><div class="mut">${esc(c.plate)||'&nbsp;'}</div></div></div>`).join('')}</div>`);
  s.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>fn(cars.find(c=>c.id===e.dataset.c)))}
-function installHint(){return isStandalone()?'':`<div class="hint" style="margin-top:14px">📲 <b>Als App installieren:</b> In Safari auf <b>Teilen</b> tippen (Viereck mit Pfeil) → <b>Zum Home-Bildschirm</b>. Danach die App immer über das Icon öffnen, dort liegen deine Daten.</div>`}
+function installHint(){return isStandalone()?'':`<div class="hint" style="margin-top:14px"><b>Als App installieren:</b> In Safari auf <b>Teilen</b> tippen (Viereck mit Pfeil) → <b>Zum Home-Bildschirm</b>. Danach die App immer über das Icon öffnen, dort liegen deine Daten.</div>`}
 
 // ---------- Fahrzeuge ----------
 async function renderVehicles(){
- setHeader('Fahrzeuge',false,'<button class="link" id="addTop" style="font-size:30px;line-height:1">+</button>');
+ setHeader('Fahrzeuge',false,`<button class="back" id="addTop" aria-label="Fahrzeug anlegen">${ico('plus')}</button>`);
  $('#addTop').onclick=()=>carSheet();
- if(!cars.length){app.innerHTML=`<div class="empty"><div style="font-size:54px">🚗 🏍️</div><p>Noch kein Fahrzeug angelegt.</p><button id="add">Fahrzeug anlegen</button></div>`;$('#add').onclick=()=>carSheet();return}
+ if(!cars.length){app.innerHTML=`<div class="empty"><div class="bigi">${ico('moto')}</div><p>Noch kein Fahrzeug angelegt.</p><button id="add">${ico('plus')} Fahrzeug anlegen</button></div>`;$('#add').onclick=()=>carSheet();return}
  let h='<div style="height:4px"></div>';
  for(const c of cars){const L=dueItems(c);const top=L.find(x=>x.d.st!=='unk');const img=await photoURL(c.cover);const nDue=L.filter(isDue).length;
-  h+=`<div class="card veh" data-c="${c.id}">${img?`<img class="thumb" src="${img}">`:`<div class="thumb">${vIcon(c)}</div>`}<div style="flex:1;min-width:0"><b>${esc(vName(c))}</b>${nDue?`<span class="badge">${nDue}</span>`:''}<div class="mut">${esc([c.plate,fmtKm(c.km)].filter(Boolean).join(' · '))}</div>
-  ${top?`<div style="margin-top:5px"><span class="pill p-${top.d.st}">${STL[top.d.st]}: ${esc(top.name)}</span></div>`:''}</div><span class="mut" style="font-size:22px">›</span></div>`}
- h+=`<button class="full" id="add">+ Fahrzeug anlegen</button>`;
+  h+=`<div class="card veh" data-c="${c.id}">${img?`<img class="thumb" src="${img}" alt="">`:`<div class="thumb" style="background:linear-gradient(150deg,${c.color||'#475569'},#0B0D11)">${vIcon(c)}</div>`}<div style="flex:1;min-width:0"><b style="font-family:var(--round);font-size:18px">${esc(vName(c))}</b>${nDue?`<span class="badge">${nDue}</span>`:''}<div class="mut">${esc([c.plate,fmtKm(c.km)].filter(Boolean).join(' · '))}</div>
+  ${top?`<div style="margin-top:6px"><span class="pill p-${top.d.st}">${STL[top.d.st]}: ${esc(top.name)}</span></div>`:''}</div><span class="mut">${ico('right')}</span></div>`}
+ h+=`<button class="full" id="add">${ico('plus')} Fahrzeug anlegen</button>`;
  app.innerHTML=h;app.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>go({tab:'veh',id:e.dataset.c}));$('#add').onclick=()=>carSheet()}
 
+const INFO={auto:[['pressF','Reifendruck vorne','z. B. 2,3 bar'],['pressR','Reifendruck hinten','z. B. 2,1 bar'],['tireSize','Reifengröße','z. B. 205/55 R16 91V'],['oil','Motoröl','z. B. 5W-30, VW 507 00'],['oilQty','Ölmenge mit Filter','z. B. 4,3 l'],['wiper','Scheibenwischer','z. B. 600 / 450 mm'],['battery','Batterie','z. B. 70 Ah AGM'],['note','Sonstiges','Werkstatt, Felgenschloss …']],
+ moto:[['pressF','Reifendruck vorne','z. B. 2,25 bar'],['pressR','Reifendruck hinten','z. B. 2,5 bar'],['tireSizeF','Reifen vorne','z. B. 120/70 ZR17'],['tireSizeR','Reifen hinten','z. B. 180/55 ZR17'],['oil','Motoröl','z. B. 10W-40, JASO MA2'],['oilQty','Ölmenge mit Filter','z. B. 3,0 l'],['chain','Kette','z. B. 520, 108 Glieder, Ritzel 16/43'],['slack','Kettendurchhang','z. B. 30–40 mm'],['battery','Batterie','z. B. YTZ10S'],['note','Sonstiges','']]};
 async function renderCar(c){
- setHeader(vName(c),true,'<button class="link" id="ed">Bearbeiten</button>');$('#ed').onclick=()=>carSheet(c);
- const hero=await photoURL(c.cover);const list=dueItems(c);
- const cost=c.services.reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c);const fs=fuelStats(c);
- let h=hero?`<img class="hero" src="${hero}">`:`<div class="card" style="text-align:center;padding:22px"><div style="font-size:46px">${vIcon(c)}</div><button class="sec" id="addph1" style="margin-top:8px">Foto hinzufügen</button></div>`;
- h+=`<div class="tiles"><div class="tile" id="tkm"><div class="mut">Kilometerstand</div><div class="big">${fmtKm(c.km)}</div><div class="mut" style="color:var(--pri)">antippen zum Ändern</div></div><div class="tile" id="tcost"><div class="mut">Kosten gesamt</div><div class="big">${fmtEur(cost)}</div><div class="mut">Service + Tanken</div></div></div>`;
- h+=`<div class="sec-t">Wartung & Termine</div><div class="card"><div>`;
- for(const x of list)h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}" data-p="${x.pos||''}"><span class="dot d-${x.d.st}"></span><div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
- if(!c.huDate)h+=`<div class="item" data-k="hu"><span class="dot d-unk"></span><div class="t"><b>HU / TÜV</b><div class="mut">Nächsten Termin eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
- if(!c.insDate)h+=`<div class="item" data-k="ins"><span style="width:11px;flex:none;text-align:center">🛡️</span><div class="t"><b>Versicherung</b><div class="mut">${esc(insText(c))||'Beitrag eintragen'}</div></div><span class="mut">›</span></div>`;
- h+=`</div><div class="row wrap" style="margin-top:12px"><button id="svc">+ Service eintragen</button><button class="sec" id="tasks">Intervalle verwalten</button></div></div>`;
- h+=`<div class="sec-t">Tanken & Verbrauch</div><div class="card">`;
- if(fs.avg!=null)h+=`<div class="row" style="margin-bottom:6px"><div><div class="mut">Ø Verbrauch</div><div style="font-size:22px;font-weight:700">${fmtL(fs.avg)} <span style="font-size:14px">l/100 km</span></div></div><div><div class="mut">Letzte Füllung</div><div style="font-size:22px;font-weight:700">${fmtL(fs.last)} <span style="font-size:14px">l/100 km</span></div></div></div>${fs.costPer100?`<div class="mut" style="margin-bottom:6px">≈ ${fmtEur(fs.costPer100)} Sprit pro 100 km</div>`:''}`;
- else h+=`<div class="mut" style="margin-bottom:6px">${fs.sorted.length?'Beim nächsten Volltanken rechnet die App den Verbrauch aus.':'Trag beim Tanken km-Stand und Liter ein. Ab dem zweiten Mal Volltanken siehst du hier deinen Verbrauch.'}</div>`;
- const fl=[...fs.sorted].reverse();const showAll=view.allFuel;
- h+=`<div>${fl.slice(0,showAll?fl.length:5).map(f=>`<div class="hist" data-f="${f.id}"><div class="row"><b style="flex:none">${fmtD(f.date)}</b><span class="mut" style="text-align:right">${fmtKm(f.km)}</span></div><div class="row"><span>${fmtL(f.liters)} l${f.cost?` · ${fmtEur(f.cost)} (${(f.cost/f.liters).toLocaleString('de-DE',{minimumFractionDigits:3,maximumFractionDigits:3})} €/l)`:''}${f.full?'':' · <span class="mut">nicht voll</span>'}</span>${fs.per[f.id]!=null?`<span class="mut" style="text-align:right;flex:none">${fmtL(fs.per[f.id])} l/100</span>`:''}</div></div>`).join('')}</div>`;
- if(fl.length>5&&!showAll)h+=`<button class="link" id="allf">Alle ${fl.length} Tankungen anzeigen</button>`;
- h+=`<button id="fuel" class="full" style="margin-top:10px">⛽ Tanken eintragen</button></div>`;
- h+=`<div class="sec-t">Service-Historie</div><div class="card"><div>`;
+ setHeader('',true,`<button class="link" id="ed">Bearbeiten</button>`);$('#ed').onclick=()=>carSheet(c);
+ const ct=view.ct||'wart';const hero=await photoURL(c.cover);const list=dueItems(c);const fs=fuelStats(c);
+ const cost=c.services.reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c);const dl=list.filter(isDue),ov=dl.some(x=>x.d.st==='over');
+ let h=`<div class="chero" style="${hero?`background-image:url('${hero}')`:`background:linear-gradient(150deg,${c.color||'#475569'},#0B0D11)`}">${hero?'':`<div class="big-ic">${vIcon(c)}</div><button class="phb" id="addph1">${ico('cam')} Foto</button>`}
+ <div class="ov"><div class="cs">${esc([c.make,c.type==='moto'?'Motorrad':FUELS[c.fuel||'benzin'],c.plate].filter(Boolean).join(' · '))}</div><h2>${esc(vName(c))}</h2></div>
+ <span class="tag" style="background:${dl.length?(ov?ST_COL.over:ST_COL.soon):ST_COL.ok}">${dl.length?`${dl.length} fällig`:`${ico('check')} Alles ok`}</span></div>`;
+ h+=`<div class="tiles"><div class="tile" id="tkm"><div class="mut">km-Stand</div><div class="big">${c.km!=null?Math.round(c.km).toLocaleString('de-DE'):'–'}</div><div class="mut" style="color:var(--pri);font-weight:600">ändern</div></div>
+ <div class="tile" id="tfu"><div class="mut">Verbrauch</div><div class="big">${fs.avg!=null?fmtL(fs.avg)+' l':'–'}</div><div class="mut">pro 100 km</div></div>
+ <div class="tile" id="tcost"><div class="mut">Kosten</div><div class="big">${fmtEur(cost).replace(/,\d\d/,'')}</div><div class="mut">gesamt</div></div></div>`;
+ h+=`<div class="seg" style="margin-bottom:14px">${[['wart','Wartung'],['fuel','Tanken'],['hist','Historie'],['info','Infos']].map(([k,v])=>`<button data-ct="${k}" class="${ct===k?'on':''}">${v}</button>`).join('')}</div>`;
  const svcs=[...c.services].sort((a,b)=>a.date<b.date?1:-1);
- if(!svcs.length)h+=`<div class="mut">Noch nichts eingetragen.</div>`;
- for(const s of svcs)h+=histRow(c,s,false);
- h+=`</div></div><div class="sec-t">Fotos</div><div class="card"><div class="gallery" id="gal"></div><button class="sec full" id="addph" style="margin-top:10px">+ Foto hinzufügen</button></div>`;
- h+=`<div class="sec-t">Rechnungen & Dokumente</div><div class="card"><div class="gallery" id="docs"></div><div class="mut" id="nodocs" style="display:none">Rechnungsfotos hängst du beim Service-Eintrag an. Der Fahrzeugschein landet hier automatisch.</div></div>`;
- h+=`<div class="sec-t">Fahrzeugdaten</div><div class="card"><div class="kv">
+ if(ct==='wart'){h+=`<div class="card"><div>`;
+  for(const x of list)h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}" data-p="${x.pos||''}">${ring(x.d.pct,x.d.st,38,5)}<div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
+  if(!c.huDate)h+=`<div class="item" data-k="hu">${ring(0,'unk',38,5)}<div class="t"><b>HU / TÜV</b><div class="mut">Nächsten Termin eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
+  if(!c.insDate)h+=`<div class="item" data-k="ins"><div class="ic" style="width:38px;height:38px;border-radius:50%">${ico('note')}</div><div class="t"><b>Versicherung</b><div class="mut">${esc(insText(c))||'Beitrag eintragen'}</div></div><span class="mut">${ico('right')}</span></div>`;
+  h+=`</div><div class="row wrap" style="margin-top:14px"><button id="svc">${ico('plus')} Service</button><button class="sec" id="tasks">Intervalle</button></div></div>`}
+ if(ct==='fuel'){h+=`<div class="card">`;
+  if(fs.avg!=null)h+=`<div class="row" style="margin-bottom:8px"><div><div class="mut">Ø Verbrauch</div><div class="bign">${fmtL(fs.avg)} <span style="font-size:14px">l/100 km</span></div></div><div><div class="mut">Letzte Füllung</div><div class="bign">${fmtL(fs.last)} <span style="font-size:14px">l/100 km</span></div></div></div>${fs.costPer100?`<div class="mut" style="margin-bottom:6px">≈ ${fmtEur(fs.costPer100)} Sprit pro 100 km</div>`:''}`;
+  else h+=`<div class="mut" style="margin-bottom:6px">${fs.sorted.length?'Beim nächsten Volltanken rechnet die App den Verbrauch aus.':'Trag beim Tanken km-Stand und Liter ein. Ab dem zweiten Mal Volltanken siehst du hier deinen Verbrauch.'}</div>`;
+  const fl=[...fs.sorted].reverse();const showAll=view.allFuel;
+  h+=`<div>${fl.slice(0,showAll?fl.length:8).map(f=>`<div class="hist" data-f="${f.id}"><div class="row"><b style="flex:none">${fmtD(f.date)}</b><span class="mut" style="text-align:right">${fmtKm(f.km)}</span></div><div class="row"><span>${fmtL(f.liters)} l${f.cost?` · ${fmtEur(f.cost)} (${(f.cost/f.liters).toLocaleString('de-DE',{minimumFractionDigits:3,maximumFractionDigits:3})} €/l)`:''}${f.full?'':' · <span class="mut">nicht voll</span>'}</span>${fs.per[f.id]!=null?`<span class="mut" style="text-align:right;flex:none">${fmtL(fs.per[f.id])} l/100</span>`:''}</div></div>`).join('')}</div>`;
+  if(fl.length>8&&!showAll)h+=`<button class="link" id="allf">Alle ${fl.length} Tankungen anzeigen</button>`;
+  h+=`<button id="fuel" class="full" style="margin-top:10px">${ico('fuel')} Tanken eintragen</button></div>`}
+ if(ct==='hist'){h+=chart([c])+`<div class="card"><div>`;
+  if(!svcs.length)h+=`<div class="mut">Noch kein Service eingetragen.</div>`;
+  for(const s of svcs)h+=histRow(c,s,false);
+  h+=`</div><button id="svc" class="full" style="margin-top:12px">${ico('plus')} Service eintragen</button></div><div class="sec-t">Fotos</div><div class="card"><div class="gallery" id="gal"></div><button class="sec full" id="addph" style="margin-top:10px">${ico('cam')} Foto hinzufügen</button></div>`;
+  h+=`<div class="sec-t">Rechnungen & Dokumente</div><div class="card"><div class="gallery" id="docs"></div><div class="mut" id="nodocs" style="display:none">Rechnungsfotos hängst du beim Service-Eintrag an. Der Fahrzeugschein landet hier automatisch.</div></div>`}
+ if(ct==='info'){const F=INFO[c.type]||INFO.auto,inf=c.info||{},filled=F.filter(([k])=>inf[k]);
+  h+=`<div class="card"><div class="row" style="margin-bottom:${filled.length?12:4}px"><div class="ic">${ico('note')}</div><div><b>Spickzettel</b><div class="mut">Reifendruck, Öl${c.type==='moto'?', Kette':''} & Co. immer dabei</div></div><button class="sec" id="info" style="flex:none;padding:9px 14px">${filled.length?'Ändern':'Ausfüllen'}</button></div>
+  ${filled.length?`<div class="kv">${filled.map(([k,l])=>`<span class="k">${l}</span><span class="v cp" data-cp="${esc(inf[k])}">${esc(inf[k])}</span>`).join('')}</div>`:''}</div>`;
+  h+=`<div class="card park"><div class="ic">${ico('pin')}</div><div style="flex:1;min-width:0" class="cp" id="park"><b>${c.park?'Geparkt '+ago(c.park.time):'Parkplatz merken'}</b><div class="mut">${c.park?esc(c.park.note)||'Antippen für Details':'Standort speichern und später hinfinden'}</div></div>${c.park?`<a class="lbtn" href="${mapsUrl(c.park)}" target="_blank" rel="noopener">${ico('route')} Route</a>`:`<button class="sec" id="park2" style="flex:none;padding:9px 14px">Merken</button>`}</div>`;
+  h+=`<div class="card"><b>Farbe in der Garage</b><div class="mut" style="margin-bottom:12px">Wird gezeigt, solange kein Foto da ist.</div><div class="sw small">${CARCOLORS.map(([col,n])=>`<div><button data-col="${col}" class="${(c.color||'#475569')===col?'on':''}" style="background:${col}" aria-label="${n}"></button></div>`).join('')}</div></div>`;
+  h+=`<div class="sec-t">Fahrzeugdaten</div><div class="card"><div class="kv">
   <span class="k">Typ</span><span class="v">${c.type==='moto'?'Motorrad':'Auto · '+FUELS[c.fuel||'benzin']}</span>
   <span class="k">Marke / Modell</span><span class="v">${esc([c.make,c.model].filter(Boolean).join(' '))||'–'}</span>
   <span class="k">Kennzeichen</span><span class="v">${esc(c.plate)||'–'}</span>
-  <span class="k">FIN</span><span class="v cp" data-cp="${esc(c.vin)}">${esc(c.vin)||'–'}${c.vin?' 📋':''}</span>
-  <span class="k">HSN / TSN</span><span class="v cp" data-cp="${esc([c.hsn,c.tsn].filter(Boolean).join(' '))}">${esc([c.hsn||'–',c.tsn||'–'].join(' / '))}${c.hsn||c.tsn?' 📋':''}</span>
+  <span class="k">FIN</span><span class="v cp" data-cp="${esc(c.vin)}">${esc(c.vin)||'–'}</span>
+  <span class="k">HSN / TSN</span><span class="v cp" data-cp="${esc([c.hsn,c.tsn].filter(Boolean).join(' '))}">${esc([c.hsn||'–',c.tsn||'–'].join(' / '))}</span>
   <span class="k">Reifen</span><span class="v">${c.type==='moto'?esc(['vorne '+(c.tireFSince?fmtHU(c.tireFSince):'–'),'hinten '+(c.tireRSince?fmtHU(c.tireRSince):'–')].join(' · ')):esc(tireText(c))}</span>
   <span class="k">Erstzulassung</span><span class="v">${fmtD(c.firstReg)}</span>
   <span class="k">HU / TÜV</span><span class="v">${fmtHU(c.huDate)}</span>
-  <span class="k">Versicherung</span><span class="v">${esc(insText(c))||'–'}</span></div></div>`;
+  <span class="k">Versicherung</span><span class="v">${esc(insText(c))||'–'}</span></div><div class="mut" style="margin-top:10px">Tipp: FIN, HSN/TSN und Spickzettel-Werte antippen zum Kopieren.</div></div>`}
  app.innerHTML=h;
- const gal=$('#gal');for(const pid of c.photos){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,'photo');gal.appendChild(im)}
- if(!c.photos.length)gal.style.display='none';
- const docs=$('#docs');const docIds=[...(c.schein?[[c.schein,'schein']]:[]),...svcs.flatMap(s=>(s.photos||[]).map(p=>[p,s.id]))];
- for(const [pid,src] of docIds){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,src);docs.appendChild(im)}
- if(!docIds.length)$('#nodocs').style.display='';
- $('#tkm').onclick=()=>kmSheet(c);
- app.querySelectorAll('.cp').forEach(e=>e.onclick=async()=>{const v=e.dataset.cp;if(!v)return;try{await navigator.clipboard.writeText(v);toast(`„${v}“ kopiert`)}catch(err){toast(v)}});$('#fuel').onclick=()=>fuelSheet(c);if($('#allf'))$('#allf').onclick=()=>{view={...view,allFuel:true};history.replaceState(view,'');refresh()};
- app.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>fuelSheet(c,c.fuels.find(f=>f.id===e.dataset.f)));$('#tcost').onclick=()=>go({tab:'hist',f:c.id});$('#svc').onclick=()=>serviceSheet(c);$('#tasks').onclick=()=>tasksSheet(c);
+ const on=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
+ app.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{view={...view,ct:b.dataset.ct};history.replaceState(view,'');refresh()});
+ const gal=$('#gal');if(gal){for(const pid of c.photos){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,'photo');gal.appendChild(im)}if(!c.photos.length)gal.style.display='none'}
+ const docs=$('#docs');if(docs){const docIds=[...(c.schein?[[c.schein,'schein']]:[]),...svcs.flatMap(s=>(s.photos||[]).map(p=>[p,s.id]))];
+  for(const [pid,src] of docIds){const u=await photoURL(pid);if(!u)continue;const im=new Image();im.src=u;im.onclick=()=>photoSheet(c,pid,src);docs.appendChild(im)}
+  if(!docIds.length)$('#nodocs').style.display=''}
+ on('tkm',()=>kmSheet(c));on('tfu',()=>{view={...view,ct:'fuel'};history.replaceState(view,'');refresh()});on('tcost',()=>go({tab:'hist',f:c.id}));
+ app.querySelectorAll('.cp[data-cp]').forEach(e=>e.onclick=async()=>{const v=e.dataset.cp;if(!v)return;try{await navigator.clipboard.writeText(v);toast(`„${v}“ kopiert`)}catch(err){toast(v)}});
+ on('fuel',()=>fuelSheet(c));on('allf',()=>{view={...view,allFuel:true};history.replaceState(view,'');refresh()});
+ app.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>fuelSheet(c,c.fuels.find(f=>f.id===e.dataset.f)));on('svc',()=>serviceSheet(c));on('tasks',()=>tasksSheet(c));
+ on('info',()=>infoSheet(c));on('park',()=>parkSheet(c));on('park2',()=>parkSheet(c));
+ app.querySelectorAll('[data-col]').forEach(b=>b.onclick=async()=>{c.color=b.dataset.col;await save();refresh()});
  const addPh=async()=>{const f=await pickFile();if(!f)return;const id=await storePhoto(f);c.photos.push(id);if(!c.cover)c.cover=id;await save();refresh()};
- $('#addph').onclick=addPh;if($('#addph1'))$('#addph1').onclick=addPh;
+ on('addph',addPh);on('addph1',addPh);
  app.querySelectorAll('.item[data-k]').forEach(e=>e.onclick=()=>{const k=e.dataset.k;if(k==='task')taskSheet(c,c.tasks.find(t=>t.id===e.dataset.t));else if(k==='tire')tireSheet(c,e.dataset.p);else if(k==='km')kmSheet(c);else deadlineSheet(c,k)});
- app.querySelectorAll('.hist').forEach(e=>e.onclick=()=>serviceSheet(c,c.services.find(s=>s.id===e.dataset.s)))}
+ app.querySelectorAll('.hist[data-s]').forEach(e=>e.onclick=()=>serviceSheet(c,c.services.find(s=>s.id===e.dataset.s)))}
+function infoSheet(c){c.info=c.info||{};const F=INFO[c.type]||INFO.auto;
+ const s=sheet(`<h3>Spickzettel</h3><div class="mut">Die wichtigsten Werte für Tankstelle und Werkstatt. Steht meist im Tankdeckel, in der B-Säule oder im Handbuch.</div>${F.map(([k,l,ph])=>`<label>${l}</label><input id="i_${k}" value="${esc(c.info[k]||'')}" placeholder="${esc(ph)}">`).join('')}<button class="full" id="ok" style="margin-top:16px">Speichern</button>`);
+ s.querySelector('#ok').onclick=async()=>{for(const [k] of F)c.info[k]=val(s,'i_'+k);await save();refresh();toast('Gespeichert')}}
+function parkSheet(c){const p=c.park;
+ const s=sheet(`<h3>Parkplatz merken</h3><div class="mut">${vIcon(c)} ${esc(vName(c))}</div>
+ ${p?`<div class="card" style="margin-top:12px"><b>Geparkt ${ago(p.time)}</b><div class="mut">${new Date(p.time).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} Uhr${p.acc?` · auf ±${Math.round(p.acc)} m genau`:''}</div><a class="lbtn full" style="margin-top:12px" href="${mapsUrl(p)}" target="_blank" rel="noopener">${ico('route')} Route zum Fahrzeug</a></div>`:''}
+ <label>Notiz (Ebene, Platz, Straße …)</label><input id="pn" value="${esc(p?.note||'')}" placeholder="z. B. P2, Platz 45">
+ <button class="full ${p?'sec':''}" id="here" style="margin-top:14px">${ico('pin')} ${p?'Neuen Standort speichern':'Hier geparkt'}</button>
+ ${p?'<div class="row" style="margin-top:8px"><button class="sec" id="pnote">Nur Notiz speichern</button><button class="del" id="pdel">Weggefahren</button></div>':''}
+ <div class="mut" style="margin-top:12px">Der Standort bleibt nur auf deinem iPhone. Beim ersten Mal fragt das iPhone nach der Erlaubnis.</div>`);
+ const b=s.querySelector('#here');
+ b.onclick=()=>{if(!navigator.geolocation){toast('Standort wird hier nicht unterstützt');return}b.disabled=true;b.textContent='Standort wird ermittelt …';
+  navigator.geolocation.getCurrentPosition(async pos=>{c.park={lat:+pos.coords.latitude.toFixed(6),lng:+pos.coords.longitude.toFixed(6),acc:pos.coords.accuracy,time:Date.now(),note:val(s,'pn')};await save();refresh();toast('Parkplatz gespeichert')},
+   e=>{b.disabled=false;b.innerHTML=ico('pin')+' Hier geparkt';toast(e.code===1?'Standort nicht erlaubt: Einstellungen › Datenschutz › Ortungsdienste':'Standort nicht gefunden, bitte nochmal versuchen')},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+ if(p){s.querySelector('#pnote').onclick=async()=>{c.park.note=val(s,'pn');await save();refresh();toast('Gespeichert')};s.querySelector('#pdel').onclick=async()=>{c.park=null;await save();refresh();toast('Parkplatz gelöscht')}}}
 function histRow(c,s,showCar){const names=s.taskIds.map(id=>c.tasks.find(t=>t.id===id)?.name).filter(Boolean);
  return `<div class="hist" data-s="${s.id}" data-c="${c.id}"><div class="row"><b style="flex:none">${fmtD(s.date)}</b><span class="mut" style="text-align:right">${fmtKm(s.km)}${s.cost?` · ${fmtEur(s.cost)}`:''}</span></div>
  ${showCar?`<div class="mut">${vIcon(c)} ${esc(vName(c))}</div>`:''}<div>${esc(names.join(', '))||'<span class="mut">–</span>'}</div>${s.note?`<div class="mut">${esc(s.note)}</div>`:''}${(s.photos||[]).length?`<div class="mut">📎 ${s.photos.length} Beleg(e)</div>`:''}</div>`}
@@ -365,7 +455,9 @@ function renderSettings(){
  setHeader('Einstellungen');
  const canBadge='setAppBadge' in navigator,sa=isStandalone();
  const th=settings.theme||'auto';
- app.innerHTML=`<div class="sec-t">Erscheinungsbild</div><div class="card"><div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([k,v])=>`<button data-th="${k}" class="${th===k?'on':''}">${v}</button>`).join('')}</div></div>
+ const acc=settings.accent||'orange';
+ app.innerHTML=`<div class="sec-t">Design</div><div class="card"><b>Akzentfarbe</b><div class="mut" style="margin-bottom:14px">Färbt Knöpfe, Menü und Anzeigen.</div><div class="sw">${ACCENTS.map(a=>`<div><button data-acc="${a[0]}" class="${acc===a[0]?'on':''}" style="background:${a[2]};color:${a[4]}" aria-label="${a[1]}">${acc===a[0]?ico('check'):''}</button><small>${a[1]}</small></div>`).join('')}</div>
+ <div style="margin:18px 0 8px"><b>Hell oder dunkel</b></div><div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([k,v])=>`<button data-th="${k}" class="${th===k?'on':''}">${v}</button>`).join('')}</div></div>
  <div class="sec-t">An Kilometerstand erinnern</div><div class="card"><div class="row"><div><b>Erinnern, wenn der km-Stand älter ist als</b><div class="mut">Damit die km-Intervalle stimmen. 0 = aus.</div></div><div style="flex:none;width:96px"><input id="kr" inputmode="numeric" value="${settings.kmRemind??14}" style="text-align:center"></div></div><div class="mut" style="text-align:right">Tage</div></div>
  ${cars.length>1?`<div class="sec-t">Reihenfolge der Fahrzeuge</div><div class="card" style="padding:4px 14px">${cars.map((c,i)=>`<div class="item" style="cursor:default"><span>${vIcon(c)}</span><div class="t"><b>${esc(vName(c))}</b></div><button class="sec" data-up="${i}" style="padding:6px 12px" ${i?'':'disabled'}>↑</button><button class="sec" data-dn="${i}" style="padding:6px 12px" ${i<cars.length-1?'':'disabled'}>↓</button></div>`).join('')}</div>`:''}
  <div class="sec-t">„Bald fällig“ (gelb) ab</div><div class="card"><div class="row"><div><label style="margin-top:0">Tage vorher</label><input id="sd" inputmode="numeric" value="${settings.soonDays}"></div><div><label style="margin-top:0">km vorher</label><input id="sk" inputmode="numeric" value="${settings.soonKm}"></div></div><div class="mut" style="margin-top:8px">Was zuerst erreicht wird, zählt.</div></div>
@@ -373,11 +465,12 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div class="sec-t">Zurücksetzen</div><div class="card"><button class="del full" id="wipe">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 2.0.1</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.0</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
  $('#exp').onclick=exportBackup;$('#imp').onclick=importBackup;
+ app.querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{settings.accent=b.dataset.acc;applyTheme();await save();renderSettings()});
  app.querySelectorAll('[data-th]').forEach(b=>b.onclick=async()=>{settings.theme=b.dataset.th;applyTheme();await save();renderSettings()});
  $('#kr').onchange=async()=>{const v=num($('#kr').value);if(v!=null&&v>=0){settings.kmRemind=Math.round(v);await save();toast('Gespeichert')}};
  app.querySelectorAll('[data-up],[data-dn]').forEach(b=>b.onclick=async()=>{const i=+(b.dataset.up??b.dataset.dn),j=b.dataset.up!=null?i-1:i+1;[cars[i],cars[j]]=[cars[j],cars[i]];await save();renderSettings()});
@@ -666,7 +759,7 @@ async function photoSheet(c,pid,src){const u=await photoURL(pid);const isPhoto=s
 
 // ================= Start =================
 (async()=>{cars=(await kvGet('cars'))||[];cars.forEach(migrate);settings={...settings,...((await kvGet('settings'))||{})};applyTheme();
- history.replaceState(view,'');await render();updateBadge();
+ history.replaceState(view,'');matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);await render();updateBadge();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateBadge();if(!document.querySelector('.sheet'))refresh()}});
  if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!document.querySelector('.sheet')){done=true;location.reload()}});
