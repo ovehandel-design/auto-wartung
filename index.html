@@ -109,6 +109,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--pri);background:
 .sw.small{grid-template-columns:repeat(5,1fr)}.sw.small button{width:38px;height:38px}
 .tg{width:51px;height:31px;border-radius:99px;background:var(--line);position:relative;padding:0;flex:none;transition:background .2s}.tg::after{content:'';position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px #0004}.tg.on{background:var(--grn)}.tg.on::after{left:23px}
 .srow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.srow:first-child{border-top:0;padding-top:0}.srow>div{flex:1;min-width:0}
+.mp{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px;font-weight:600}.mp>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mp .lbtn{padding:6px 12px;border-radius:99px;font-size:13px;flex:none}
 .pt{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--pri);font-size:12px;padding:5px 10px;border-radius:99px;flex:none}
 #splash{position:fixed;inset:0;z-index:100;background:#0B0D11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#F2F4F7;transition:opacity .45s ease,transform .45s ease}
 #splash.out{opacity:0;transform:scale(1.06);pointer-events:none}.nosplash #splash{display:none}
@@ -326,7 +327,7 @@ async function renderDash(){
   else if(d.daysLeft!=null){if(d.daysLeft>60){rv=Math.round(d.daysLeft/30.4);ru='Monate'}else{rv=d.daysLeft;ru=d.daysLeft===1?'Tag':'Tage'}}
   else{rv='–';ru=''}
   h+=`<div class="hero3 ${d.st==='ok'?'':d.st}" data-c="${top.c.id}">${ring(d.pct,d.st==='ok'?'acc':d.st,112,10,`<span class="rv"${String(rv).length>5?' style="font-size:21px"':''}>${esc(rv)}</span><span class="ru">${ru}</span>`)}
-  <div style="min-width:0"><div class="k">${d.st==='over'?'Überfällig':d.st==='soon'?'Bald fällig':'Als Nächstes'}</div><div class="n">${esc(top.name)}</div><div class="mut">${vIcon(top.c)} ${esc(vName(top.c))} · ${esc(d.label)}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button id="hdone" style="flex:none">${ico(top.kind==='km'?'gauge':'check')} ${top.kind==='task'?'Erledigt':'Aktualisieren'}</button>${top.kind==='task'&&partsFor(top.t).length?`<button id="hparts" class="sec" style="flex:none">${ico('box')} Teile</button>`:''}</div></div></div>`}
+  <div style="min-width:0"><div class="k">${d.st==='over'?'Überfällig':d.st==='soon'?'Bald fällig':'Als Nächstes'}</div><div class="n">${esc(top.name)}</div><div class="mut">${vIcon(top.c)} ${esc(vName(top.c))} · ${esc(d.label)}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button id="hdone" style="flex:none">${ico(top.kind==='km'?'gauge':'check')} ${top.kind==='task'?'Erledigt':'Aktualisieren'}</button>${top.kind==='task'&&(partsFor(top.t).length||myParts(top.t).length)?`<button id="hparts" class="sec" style="flex:none">${ico('box')} Teile</button>`:''}</div>${top.kind==='task'&&top.d.st!=='ok'?myPartsHtml(top.t):''}</div></div>`}
  else h+=`<div class="hero3" data-c="${cars[0].id}">${ring(0,'unk',112,10,`<span class="rv">?</span>`)}<div><div class="k">Als Nächstes</div><div class="n">Noch nichts geplant</div><div class="mut">Tippe hier und trag ein, wann was zuletzt gemacht wurde.</div></div></div>`;
  h+=`<div class="qa"><button id="qs">${ico('wrench')}Service</button><button id="qf">${ico('fuel')}Tanken</button><button id="qk">${ico('gauge')}km-Stand</button><button id="qp">${ico('pin')}Parken</button></div>`;
  for(const c of cars.filter(c=>c.park))h+=`<div class="card park"><div class="ic">${ico('pin')}</div><div style="flex:1;min-width:0" class="cp" data-park="${c.id}"><b>${esc(vName(c))} geparkt</b><div class="mut">${ago(c.park.time)}${c.park.note?' · '+esc(c.park.note):''}</div></div><a class="lbtn" href="${mapsUrl(c.park)}" target="_blank" rel="noopener">${ico('route')} Route</a></div>`;
@@ -338,7 +339,7 @@ async function renderDash(){
   <div class="ov"><b>${esc(vName(c))}</b><span class="km">${fmtKm(c.km)}${c.plate?' · '+esc(c.plate):''}</span></div></div>`}
  h+=`</div>`;
  if(due.length){h+=`<div class="h2">Bald fällig <small>${due.length}</small></div><div class="card">`;
-  for(const x of due)h+=`<div class="item" data-c="${x.c.id}"><span class="dot d-${x.d.st}"></span><div class="t"><div class="row"><b>${esc(x.name)}</b>${x.kind==='task'&&partsFor(x.t).length?`<button class="pt" data-parts="${x.c.id}|${x.t.id}">Teile</button>`:''}<span class="pill p-${x.d.st}" style="flex:none">${STL[x.d.st]}</span></div><div class="mut">${cars.length>1?esc(vName(x.c))+' · ':''}${esc(x.d.label)}</div>${x.d.pct!=null?`<div class="bar" style="color:var(--${x.d.st==='over'?'red':'amb'})"><i style="width:${Math.round(x.d.pct*100)}%"></i></div>`:''}</div></div>`;
+  for(const x of due)h+=`<div class="item" data-c="${x.c.id}"><span class="dot d-${x.d.st}"></span><div class="t"><div class="row"><b>${esc(x.name)}</b>${x.kind==='task'&&(partsFor(x.t).length||myParts(x.t).length)?`<button class="pt" data-parts="${x.c.id}|${x.t.id}">Teile</button>`:''}<span class="pill p-${x.d.st}" style="flex:none">${STL[x.d.st]}</span></div><div class="mut">${cars.length>1?esc(vName(x.c))+' · ':''}${esc(x.d.label)}</div>${x.d.pct!=null?`<div class="bar" style="color:var(--${x.d.st==='over'?'red':'amb'})"><i style="width:${Math.round(x.d.pct*100)}%"></i></div>`:''}${x.kind==='task'?myPartsHtml(x.t):''}</div></div>`;
   h+=`</div>`}
  const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c,year),0);
  const kpm=cars.reduce((a,c)=>{const k=kmPerDay(c);return k?a+k*30.4:a},0);
@@ -354,6 +355,7 @@ async function renderDash(){
  app.querySelectorAll('[data-chain]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const c=cars.find(c=>c.id===e.dataset.chain);quickDone(c,chainTask(c))});
  app.querySelectorAll('[data-park]').forEach(e=>e.onclick=()=>parkSheet(cars.find(c=>c.id===e.dataset.park)));
  if($('#hdone'))$('#hdone').onclick=ev=>{ev.stopPropagation();doItem(top)};if($('#hparts'))$('#hparts').onclick=ev=>{ev.stopPropagation();partsSheet(top.c,top.t)};
+ app.querySelectorAll('.mp a').forEach(a=>a.addEventListener('click',ev=>ev.stopPropagation()));
  app.querySelectorAll('[data-parts]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const [ci,ti]=e.dataset.parts.split('|');const c=cars.find(x=>x.id===ci);partsSheet(c,c.tasks.find(t=>t.id===ti))});
  $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));$('#qf').onclick=()=>chooseCar(c=>fuelSheet(c));$('#qp').onclick=()=>chooseCar(c=>parkSheet(c));$('#qa').onclick=()=>carSheet();
  $('#tcost').onclick=()=>go({tab:'hist'})}
@@ -492,7 +494,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div style="text-align:center;margin:22px 0 0"><button class="link" id="wipe" style="color:var(--red);font-size:14px;font-weight:600">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.1</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.2</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -755,7 +757,7 @@ function recompute(c){for(const t of c.tasks){const hs=c.services.filter(s=>s.ta
 
 function taskSheet(c,t){const d=due(c,t);
  const s=sheet(`<h3>${esc(t.name)}</h3><div style="margin:6px 0 2px"><span class="pill p-${d.st}">${STL[d.st]}</span> <span class="mut">${d.st==='unk'?'Noch nicht bekannt, wann zuletzt gemacht':esc(d.label)}</span></div>
- <button class="full" id="done" style="margin-top:12px">✔︎ Erledigt – Service eintragen</button>${partsFor(t).length?`<button class="sec full" id="parts" style="margin-top:8px">${ico('box')} Teileliste (Autodoc)</button>`:''}
+ <button class="full" id="done" style="margin-top:12px">✔︎ Erledigt – Service eintragen</button>${`<button class="sec full" id="parts" style="margin-top:8px">${ico('box')} Teile${myParts(t).length?` (${myParts(t).length} gespeichert)`:''}</button>`}
  <label>Zuletzt gemacht am</label><div class="row"><input id="ld" type="date" value="${t.lastDate||''}"><input id="lk" inputmode="numeric" placeholder="bei km" value="${t.lastKm??''}"></div>
  <div class="row"><div><label>Alle … km</label><input id="ik" inputmode="numeric" value="${t.km??''}"></div><div><label>Alle … Monate</label><input id="im" inputmode="numeric" value="${t.months??''}"></div></div>
  <div class="mut" style="margin-top:6px">Ein Feld leer lassen, wenn es nur nach Zeit oder nur nach km geht. Fällig ist, was zuerst erreicht wird.</div>
@@ -797,12 +799,20 @@ const partsFor=t=>t?(PARTS.find(([r])=>r.test(t.name))||[0,[]])[1]:[];
 function partQuery(c,p){const i=c.info||{};if(p==='Motoröl'&&i.oil)return `Motoröl ${i.oil}`;if(p==='Reifen'&&(i.tireSize||i.tireSizeR))return `Reifen ${i.tireSize||i.tireSizeR}`;if(c.type==='moto'&&!/^(Motoröl|Kettenspray|Kettenreiniger|Bremsflüssigkeit|Batterieladegerät)/.test(p))return `${p} ${[c.make,c.model].filter(Boolean).join(' ')}`.trim();return p}
 const adUrl=q=>`https://www.autodoc.de/search?keyword=${encodeURIComponent(q)}`;
 const gUrl=(c,q)=>`https://www.google.com/search?q=${encodeURIComponent([q,c.make,c.model,c.hsn&&c.tsn?`HSN ${c.hsn} TSN ${c.tsn}`:''].filter(Boolean).join(' '))}`;
-function partsSheet(c,t){const P=partsFor(t);const kba=[c.hsn,c.tsn].filter(Boolean).join(' ');
- const s=sheet(`<h3>Teile für ${esc(t.name)}</h3><div class="mut">${vIcon(c)} ${esc(vName(c))}</div>
- ${kba?`<div class="card park" style="margin-top:12px"><div class="ic">${ico('note')}</div><div style="flex:1;min-width:0"><b>HSN/TSN ${esc(kba)}</b><div class="mut">Wird beim Antippen von „Autodoc“ kopiert. Dort oben einfügen, dann siehst du nur passende Teile.</div></div></div>`:`<div class="hint" style="margin-top:12px">Trag HSN und TSN beim Fahrzeug ein (Bearbeiten), dann findest du die passenden Teile schneller.</div>`}
- <div class="card" style="padding:4px 14px">${P.map(p=>{const q=partQuery(c,p);return `<div class="item" style="cursor:default"><div class="t"><b>${esc(p)}</b>${q!==p?`<div class="mut">${esc(q)}</div>`:''}</div><a class="lbtn ad" style="padding:8px 12px;font-size:14px;flex:none" href="${adUrl(q)}" target="_blank" rel="noopener">Autodoc</a><a class="lbtn" style="padding:8px 12px;font-size:14px;flex:none;background:var(--card2);color:var(--ink)" href="${gUrl(c,q)}" target="_blank" rel="noopener">Google</a></div>`}).join('')}</div>
- <div class="mut">Die Liste ist ein Vorschlag. Prüf vor dem Kauf, ob das Teil zu deinem Fahrzeug passt.</div>`);
- if(kba)s.querySelectorAll('a.ad').forEach(a=>a.addEventListener('click',()=>{try{navigator.clipboard.writeText(kba);toast('HSN/TSN kopiert')}catch(e){}}))}
+const safeUrl=u=>/^https?:\/\/\S+$/i.test(u||'')?u:'';
+const myParts=t=>(t&&t.parts)||[];
+function myPartsHtml(t,small){return myParts(t).map(p=>`<div class="mp"><span>${ico('box')} ${esc(p.name)}${p.nr?` <span class="mut">· ${esc(p.nr)}</span>`:''}</span>${safeUrl(p.url)?`<a class="lbtn" href="${esc(p.url)}" target="_blank" rel="noopener">Bestellen</a>`:''}</div>`).join('')}
+function partsSheet(c,t){const P=partsFor(t);const kba=[c.hsn,c.tsn].filter(Boolean).join(' ');t.parts=t.parts||[];
+ const s=sheet(`<h3>Teile für ${esc(t.name)}</h3><div class="mut">${vIcon(c)} ${esc(vName(c))}${kba?` · HSN/TSN ${esc(kba)}`:''}</div>
+ <div class="sec-t">Meine Teile</div><div class="card" style="padding:4px 14px">${t.parts.length?t.parts.map((p,i)=>`<div class="item" style="cursor:default"><div class="t"><b>${esc(p.name)}</b><div class="mut">${esc(p.nr||'')}${p.nr&&safeUrl(p.url)?' · ':''}${safeUrl(p.url)?esc(new URL(p.url).hostname.replace(/^www\./,'')):''}</div></div>${safeUrl(p.url)?`<a class="lbtn" style="padding:8px 12px;font-size:14px;flex:none" href="${esc(p.url)}" target="_blank" rel="noopener">Bestellen</a>`:''}<button class="sec" data-del="${i}" aria-label="Entfernen" style="padding:8px 11px;flex:none">✕</button></div>`).join(''):'<div class="mut" style="padding:10px 0">Noch nichts hinterlegt. Trag hier einmal dein passendes Teil ein, dann steht es bei jeder Fälligkeit direkt daneben.</div>'}</div>
+ <div class="card"><b>Teil hinzufügen</b><label>Was?</label><input id="pnm" placeholder="z. B. Ölfilter-Kit MANN"><div class="row"><div><label>Artikelnummer</label><input id="pnr" placeholder="z. B. HU 7020 z"></div></div><label>Bestell-Link (aus Safari kopieren)</label><input id="purl" inputmode="url" placeholder="https://…"><button class="full" id="padd" style="margin-top:12px">${ico('plus')} Speichern</button></div>
+ <div class="sec-t">Suchen</div>${kba?`<div class="mut" style="margin:0 4px 8px">Beim Tippen auf „Autodoc“ wird deine HSN/TSN kopiert. Dort oben einfügen, dann siehst du nur passende Teile.</div>`:`<div class="hint">Trag HSN und TSN beim Fahrzeug ein (Bearbeiten), dann findest du die passenden Teile schneller.</div>`}
+ <div class="card" style="padding:4px 14px">${P.map(p=>{const q=partQuery(c,p);return `<div class="item" style="cursor:default"><div class="t"><b>${esc(p)}</b>${q!==p?`<div class="mut">${esc(q)}</div>`:''}</div><a class="lbtn ad" style="padding:8px 12px;font-size:14px;flex:none" href="${adUrl(q)}" target="_blank" rel="noopener">Autodoc</a><a class="lbtn" style="padding:8px 12px;font-size:14px;flex:none;background:var(--card2);color:var(--ink)" href="${gUrl(c,q)}" target="_blank" rel="noopener">Google</a></div>`}).join('')||'<div class="mut" style="padding:10px 0">Keine Vorschläge für diesen Punkt.</div>'}</div>
+ <div class="mut">Ohne Gewähr. Prüf vor dem Kauf, ob das Teil zu deinem Fahrzeug passt.</div>`);
+ if(kba)s.querySelectorAll('a.ad').forEach(a=>a.addEventListener('click',()=>{try{navigator.clipboard.writeText(kba);toast('HSN/TSN kopiert')}catch(e){}}));
+ s.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{t.parts.splice(+b.dataset.del,1);await save();await refresh();partsSheet(c,t)});
+ s.querySelector('#padd').onclick=async()=>{const name=val(s,'pnm'),nr=val(s,'pnr');let url=val(s,'purl');const m=url.match(/https?:\/\/\S+/i);url=m?m[0]:'';
+  if(!name&&!nr){toast('Bitte einen Namen oder eine Artikelnummer eingeben');return}t.parts.push({name:name||nr,nr:name?nr:'',url});await save();await refresh();partsSheet(c,t);toast('Teil gespeichert')}}
 const icsEsc=v=>String(v).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 function icsExport(){const ev=[],stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',ymd=d=>d.replace(/-/g,'');
  const next=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ymd(iso(x))};
