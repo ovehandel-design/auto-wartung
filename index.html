@@ -257,8 +257,8 @@ async function renderDash(){
  h+=`<div class="acts"><button id="qs"><span>🔧</span>Service</button><button id="qf"><span>⛽</span>Tanken</button><button id="qk"><span>📍</span>km-Stand</button><button id="qa"><span>＋</span>Fahrzeug</button></div>`;
  // Garage
  h+=`<div class="h2">Garage <small>${cars.length} Fahrzeug${cars.length>1?'e':''}</small></div><div class="garage">`;
- for(const c of cars){const img=await photoURL(c.cover);const n=dueItems(c).filter(isDue).length;
-  h+=`<div class="gcar${cars.length===1?' solo':''}" data-c="${c.id}" ${img?`style="background-image:url('${img}')"`:''}>${img?'':`<div class="emo">${vIcon(c)}</div>`}<button class="kmb" data-km="${c.id}">km</button>${n?`<span class="tag">${n} fällig</span>`:'<span class="tag">✓ alles ok</span>'}<div class="ov"><b>${esc(vName(c))}</b><span class="km">${fmtKm(c.km)}</span></div></div>`}
+ for(const c of cars){const img=await photoURL(c.cover);const dl=dueItems(c).filter(isDue),n=dl.length,ov=dl.some(x=>x.d.st==='over');
+  h+=`<div class="gcar${cars.length===1?' solo':''}" data-c="${c.id}" ${img?`style="background-image:url('${img}')"`:''}>${img?'':`<div class="emo">${vIcon(c)}</div>`}<button class="kmb" data-km="${c.id}">km</button>${n?`<span class="tag" style="background:${ov?'#dc2626':'#d97706'}">${ov?'⚠︎':'⏳'} ${n} fällig</span>`:'<span class="tag" style="background:#16a34a">✓ alles ok</span>'}<div class="ov"><b>${esc(vName(c))}</b><span class="km">${fmtKm(c.km)}</span></div></div>`}
  h+=`</div>`;
  // Bald fällig
  if(due.length){h+=`<div class="h2">Bald fällig <small>${due.length}</small></div><div class="card">`;
@@ -373,7 +373,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div class="sec-t">Zurücksetzen</div><div class="card"><button class="del full" id="wipe">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 2.0</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 2.0.1</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
