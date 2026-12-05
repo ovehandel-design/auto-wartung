@@ -101,7 +101,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--pri);background:
 .chart span{font-size:10px;color:var(--mut);font-weight:600}
 .chero{position:relative;height:240px;border-radius:28px;overflow:hidden;background:var(--card2) center/cover no-repeat;margin-bottom:12px}
 .chero h2{font-family:var(--round);font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0 0;line-height:1.1}.chero .cs{font-size:13px;opacity:.85}
-.chero .phb{position:absolute;top:12px;right:12px;background:#ffffffeb;color:#0f172a;font-size:13px;padding:8px 12px;border-radius:99px}
+.chero .phb{position:absolute;z-index:2;top:12px;right:12px;background:#ffffffeb;color:#0f172a;font-size:13px;padding:8px 12px;border-radius:99px}
 
 .sw{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;text-align:center}.sw small{display:block;font-size:12px;color:var(--mut);margin-top:6px}
 .sw button{width:48px;height:48px;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px #0000001f}.sw button.on{outline:3px solid var(--ink);outline-offset:3px}.sw button svg{width:22px;height:22px}
@@ -465,7 +465,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div class="sec-t">Zurücksetzen</div><div class="card"><button class="del full" id="wipe">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.0</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.0.1</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
