@@ -326,7 +326,7 @@ function chart(list){const m=costMonths(list),max=Math.max(...m.map(x=>x.v)),sum
  return `<div class="card"><div class="row"><div><div class="mut">Ausgaben · letzte 12 Monate</div><div class="bign">${fmtEur(sum)}</div></div><div style="text-align:right;flex:none"><div class="mut">Ø pro Monat</div><div class="bign" style="font-size:18px">${fmtEur(sum/12)}</div></div></div>
  <div class="chart" role="img" aria-label="Ausgaben pro Monat, Service und Tanken">${m.map((x,i)=>`<div class="${i===11?'cur':''}"><i style="height:${max?Math.max(3,x.v/max*82):3}%"></i><span>${x.l}</span></div>`).join('')}</div></div>`}
 async function renderDash(){
- setHeader('Übersicht');
+ setHeader('Übersicht',false,'<button class="back" id="helpTop" aria-label="Hilfe" style="font-weight:800;font-size:18px;color:var(--pri)">?</button>');$('#helpTop').onclick=helpSheet;
  if(!cars.length){app.innerHTML=`<div class="empty"><div class="bigi">${ico('car')}</div><p style="font-size:19px;color:var(--ink);margin:0 0 6px"><b>Willkommen bei GarageBook!</b></p><p style="margin:0 0 18px">Leg dein erstes Auto oder Motorrad an.</p><button id="add">${ico('plus')} Fahrzeug anlegen</button></div>${installHint()}`;$('#add').onclick=()=>carSheet();return}
  const all=cars.flatMap(dueItems).filter(x=>x.d.st!=='unk'&&x.kind!=='km').sort((a,b)=>a.d.sort-b.d.sort);
  const top=all[0],due=allDue().filter(x=>x!==top&&!(top&&x.c===top.c&&x.name===top.name&&x.kind===top.kind));
@@ -488,7 +488,7 @@ function bindFlt(){const s=$('#flt');if(s)s.onchange=()=>{view={...view,f:s.valu
 
 // ---------- Einstellungen ----------
 function renderSettings(){
- setHeader('Einstellungen');
+ setHeader('Einstellungen',false,'<button class="back" id="helpTop" aria-label="Hilfe" style="font-weight:800;font-size:18px;color:var(--pri)">?</button>');$('#helpTop').onclick=helpSheet;
  const canBadge='setAppBadge' in navigator,sa=isStandalone();
  const th=settings.theme||'auto';
  const acc=settings.accent||'orange';
@@ -507,7 +507,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div style="text-align:center;margin:22px 0 0"><button class="link" id="wipe" style="color:var(--red);font-size:14px;font-weight:600">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.4</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.4.1</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -860,7 +860,7 @@ const TUT=[['car','Willkommen bei GarageBook','Behalte Wartung, Termine und Kost
  ['phone','Teile & Werkstatt','Bei fälligen Punkten findest du <b>Teile</b> (mit deinem Bestell-Link) und den <b>Werkstatt-Knopf</b> zum Anrufen. Deine Werkstatt trägst du unter <b>Fahrzeug › Infos</b> ein.'],
  ['bell','Erinnerungen & Backup','In den <b>Einstellungen</b>: Zahl am App-Icon, Termine in den Kalender, Farben und dein <b>Backup</b>. Diese Anleitung findest du dort jederzeit unter <b>Hilfe</b>.']];
 function tutorial(){let i=0;document.querySelectorAll('.tut').forEach(x=>x.remove());const t=document.createElement('div');t.className='tut';document.body.appendChild(t);
- const done=async()=>{t.remove();if(!settings.tutSeen){settings.tutSeen=true;await save()}};
+ const done=async()=>{t.remove();if(!settings.tut2){settings.tut2=true;await save()}};
  const draw=()=>{const [ic,h,p]=TUT[i],last=i===TUT.length-1;
   t.innerHTML=`<button class="skip" id="tsk">${last?'':'Überspringen'}</button><div class="sl"><div class="tic">${ico(ic)}</div><h2>${h}</h2><p>${p}</p></div><div class="dots">${TUT.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="row">${i?'<button class="sec" id="tbk">Zurück</button>':''}<button id="tnx">${last?'Los geht’s':'Weiter'}</button></div>`;
   t.querySelector('#tsk').onclick=done;t.querySelector('#tnx').onclick=()=>{if(last)done();else{i++;draw()}};const bk=t.querySelector('#tbk');if(bk)bk.onclick=()=>{i--;draw()}};
@@ -895,8 +895,8 @@ function openNote(){if(settings.openNote===false||document.querySelector('.tut')
 const T0=Date.now();
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&!window._reloadPending)sp.remove()},5000);
 function updReload(){try{sessionStorage.setItem('gb-skip','1')}catch(e){}location.reload()}
-function endSplash(){const sp=$('#splash');if(!sp){if(!settings.tutSeen)tutorial();else openNote();return}if(settings.splash===false||document.documentElement.classList.contains('nosplash')){sp.remove();if(!settings.tutSeen)tutorial();else openNote();return}
- const go2=()=>{if(!sp.isConnected)return;if(window._reloadPending){updReload();return}if(!settings.tutSeen)tutorial();sp.classList.add('out');setTimeout(()=>{sp.remove();openNote()},450)};sp.onclick=go2;setTimeout(go2,Math.max(0,2300-(Date.now()-T0)))}
+function endSplash(){const sp=$('#splash');if(!sp){if(!settings.tut2)tutorial();else openNote();return}if(settings.splash===false||document.documentElement.classList.contains('nosplash')){sp.remove();if(!settings.tut2)tutorial();else openNote();return}
+ const go2=()=>{if(!sp.isConnected)return;if(window._reloadPending){updReload();return}if(!settings.tut2)tutorial();sp.classList.add('out');setTimeout(()=>{sp.remove();openNote()},450)};sp.onclick=go2;setTimeout(go2,Math.max(0,2300-(Date.now()-T0)))}
 
 // ================= Start =================
 (async()=>{cars=(await kvGet('cars'))||[];cars.forEach(migrate);settings={...settings,...((await kvGet('settings'))||{})};applyTheme();
