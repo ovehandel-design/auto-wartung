@@ -69,10 +69,10 @@ nav button svg{width:26px;height:26px}nav button.on{color:var(--pri)}
 </style>
 </head>
 <body>
-<header id="hdr"><button class="link" id="back" style="display:none;font-size:30px;line-height:1;padding:0 8px 4px 0">‹</button><h1 id="title">Dashboard</h1><span id="hdrR"></span></header>
+<header id="hdr"><button class="link" id="back" style="display:none;font-size:30px;line-height:1;padding:0 8px 4px 0">‹</button><h1 id="title">Übersicht</h1><span id="hdrR"></span></header>
 <main id="app"></main>
 <nav id="nav">
- <button data-tab="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+ <button data-tab="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Übersicht</button>
  <button data-tab="veh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v4H3z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Fahrzeuge</button>
  <button data-tab="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Historie</button>
  <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
@@ -194,7 +194,7 @@ const refresh=()=>render(true);
 
 // ---------- Dashboard ----------
 async function renderDash(){
- setHeader('Dashboard');
+ setHeader('Übersicht');
  if(!cars.length){app.innerHTML=`<div class="empty"><div style="font-size:60px">🚗</div><p style="font-size:17px;color:var(--ink)"><b>Willkommen!</b></p><p>Leg dein erstes Fahrzeug an. Am schnellsten mit einem Foto vom Fahrzeugschein.</p><button id="add">Fahrzeug anlegen</button></div>${installHint()}`;$('#add').onclick=()=>carSheet();return}
  const items=allDue();let h='';
  h+=`<div class="sec-t">Was steht an</div><div class="card">`;
@@ -301,7 +301,7 @@ function renderSettings(){
  <div class="sec-t">Zahl am App-Icon</div><div class="card"><div class="row"><div><b>Fällige Punkte am Icon zeigen</b><div class="mut">${!sa?'Geht, sobald die App auf dem Home-Bildschirm liegt.':canBadge?'Das iPhone fragt einmal nach Mitteilungen. Die Zahl aktualisiert sich beim Öffnen der App.':'Dieses Gerät unterstützt das nicht.'}</div></div><button id="bdg" class="${settings.badge?'sec':''}" style="flex:none" ${!canBadge||!sa?'disabled':''}>${settings.badge?'Ausschalten':'Einschalten'}</button></div></div>
  <div class="sec-t">Daten</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu eine Sicherung und leg sie in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Sicherung exportieren</button><button class="sec full" id="imp" style="margin-top:8px">Sicherung importieren</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.4</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.4.1</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
