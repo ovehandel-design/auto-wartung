@@ -80,7 +80,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--pri);background:
 .hero3{display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px;margin:0 0 12px;cursor:pointer;box-shadow:var(--shadow)}
 .hero3 .k{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pri)}.hero3.over .k{color:var(--red)}.hero3.soon .k{color:var(--amb)}
 .hero3 .n{font-family:var(--round);font-size:20px;font-weight:800;line-height:1.2;margin:5px 0 3px}
-.hero3 button{margin-top:12px;padding:10px 16px;border-radius:99px;font-size:14px}
+.hero3 button{margin-top:12px;padding:10px 16px;border-radius:99px;font-size:14px}.hero3 .icb{width:40px;height:40px;padding:0;margin:0;flex:none}.hero3 .icb svg{width:19px;height:19px}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
 .qa button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;height:80px;flex-direction:column;gap:7px;font-size:12px;font-weight:600;padding:0;box-shadow:var(--shadow)}
 .qa svg{width:25px;height:25px;color:var(--pri)}
@@ -185,6 +185,7 @@ const I={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'};
 const ico=(n,cls='')=>`<svg class="si ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const vIcon=c=>ico(c.type==='moto'?'moto':'car');
@@ -327,7 +328,7 @@ async function renderDash(){
   else if(d.daysLeft!=null){if(d.daysLeft>60){rv=Math.round(d.daysLeft/30.4);ru='Monate'}else{rv=d.daysLeft;ru=d.daysLeft===1?'Tag':'Tage'}}
   else{rv='–';ru=''}
   h+=`<div class="hero3 ${d.st==='ok'?'':d.st}" data-c="${top.c.id}">${ring(d.pct,d.st==='ok'?'acc':d.st,112,10,`<span class="rv"${String(rv).length>5?' style="font-size:21px"':''}>${esc(rv)}</span><span class="ru">${ru}</span>`)}
-  <div style="min-width:0"><div class="k">${d.st==='over'?'Überfällig':d.st==='soon'?'Bald fällig':'Als Nächstes'}</div><div class="n">${esc(top.name)}</div><div class="mut">${vIcon(top.c)} ${esc(vName(top.c))} · ${esc(d.label)}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button id="hdone" style="flex:none">${ico(top.kind==='km'?'gauge':'check')} ${top.kind==='task'?'Erledigt':'Aktualisieren'}</button>${top.kind==='task'&&(partsFor(top.t).length||myParts(top.t).length)?`<button id="hparts" class="sec" style="flex:none">${ico('box')} Teile</button>`:''}</div>${top.kind==='task'&&top.d.st!=='ok'?myPartsHtml(top.t):''}</div></div>`}
+  <div style="min-width:0"><div class="k">${d.st==='over'?'Überfällig':d.st==='soon'?'Bald fällig':'Als Nächstes'}</div><div class="n">${esc(top.name)}</div><div class="mut">${vIcon(top.c)} ${esc(vName(top.c))} · ${esc(d.label)}</div><div class="row" style="gap:6px;margin-top:12px"><button id="hdone" style="flex:none;margin:0;padding:10px 13px">${ico(top.kind==='km'?'gauge':'check')} ${top.kind==='task'?'Erledigt':'Aktualisieren'}</button>${top.kind==='task'&&(partsFor(top.t).length||myParts(top.t).length)?`<button id="hparts" class="sec icb" aria-label="Teile">${ico('box')}</button>`:''}${top.kind==='task'?`<button id="happt" class="sec icb" aria-label="Werkstatt-Termin">${ico('phone')}</button>`:''}</div>${top.kind==='task'&&top.d.st!=='ok'?myPartsHtml(top.t):''}</div></div>`}
  else h+=`<div class="hero3" data-c="${cars[0].id}">${ring(0,'unk',112,10,`<span class="rv">?</span>`)}<div><div class="k">Als Nächstes</div><div class="n">Noch nichts geplant</div><div class="mut">Tippe hier und trag ein, wann was zuletzt gemacht wurde.</div></div></div>`;
  h+=`<div class="qa"><button id="qs">${ico('wrench')}Service</button><button id="qf">${ico('fuel')}Tanken</button><button id="qk">${ico('gauge')}km-Stand</button><button id="qp">${ico('pin')}Parken</button></div>`;
  for(const c of cars.filter(c=>c.park))h+=`<div class="card park"><div class="ic">${ico('pin')}</div><div style="flex:1;min-width:0" class="cp" data-park="${c.id}"><b>${esc(vName(c))} geparkt</b><div class="mut">${ago(c.park.time)}${c.park.note?' · '+esc(c.park.note):''}</div></div><a class="lbtn" href="${mapsUrl(c.park)}" target="_blank" rel="noopener">${ico('route')} Route</a></div>`;
@@ -339,7 +340,7 @@ async function renderDash(){
   <div class="ov"><b>${esc(vName(c))}</b><span class="km">${fmtKm(c.km)}${c.plate?' · '+esc(c.plate):''}</span></div></div>`}
  h+=`</div>`;
  if(due.length){h+=`<div class="h2">Bald fällig <small>${due.length}</small></div><div class="card">`;
-  for(const x of due)h+=`<div class="item" data-c="${x.c.id}"><span class="dot d-${x.d.st}"></span><div class="t"><div class="row"><b>${esc(x.name)}</b>${x.kind==='task'&&(partsFor(x.t).length||myParts(x.t).length)?`<button class="pt" data-parts="${x.c.id}|${x.t.id}">Teile</button>`:''}<span class="pill p-${x.d.st}" style="flex:none">${STL[x.d.st]}</span></div><div class="mut">${cars.length>1?esc(vName(x.c))+' · ':''}${esc(x.d.label)}</div>${x.d.pct!=null?`<div class="bar" style="color:var(--${x.d.st==='over'?'red':'amb'})"><i style="width:${Math.round(x.d.pct*100)}%"></i></div>`:''}${x.kind==='task'?myPartsHtml(x.t):''}</div></div>`;
+  for(const x of due)h+=`<div class="item" data-c="${x.c.id}"><span class="dot d-${x.d.st}"></span><div class="t"><div class="row"><b>${esc(x.name)}</b>${x.kind==='task'&&(partsFor(x.t).length||myParts(x.t).length)?`<button class="pt" data-parts="${x.c.id}|${x.t.id}">Teile</button>`:''}${x.kind==='task'?`<button class="pt" data-appt="${x.c.id}|${x.t.id}">Termin</button>`:''}<span class="pill p-${x.d.st}" style="flex:none">${STL[x.d.st]}</span></div><div class="mut">${cars.length>1?esc(vName(x.c))+' · ':''}${esc(x.d.label)}</div>${x.d.pct!=null?`<div class="bar" style="color:var(--${x.d.st==='over'?'red':'amb'})"><i style="width:${Math.round(x.d.pct*100)}%"></i></div>`:''}${x.kind==='task'?myPartsHtml(x.t):''}</div></div>`;
   h+=`</div>`}
  const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c,year),0);
  const kpm=cars.reduce((a,c)=>{const k=kmPerDay(c);return k?a+k*30.4:a},0);
@@ -354,8 +355,10 @@ async function renderDash(){
  app.querySelectorAll('[data-km]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();kmSheet(cars.find(c=>c.id===e.dataset.km))});
  app.querySelectorAll('[data-chain]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const c=cars.find(c=>c.id===e.dataset.chain);quickDone(c,chainTask(c))});
  app.querySelectorAll('[data-park]').forEach(e=>e.onclick=()=>parkSheet(cars.find(c=>c.id===e.dataset.park)));
- if($('#hdone'))$('#hdone').onclick=ev=>{ev.stopPropagation();doItem(top)};if($('#hparts'))$('#hparts').onclick=ev=>{ev.stopPropagation();partsSheet(top.c,top.t)};
+ if($('#hdone'))$('#hdone').onclick=ev=>{ev.stopPropagation();doItem(top)};if($('#happt'))$('#happt').onclick=ev=>{ev.stopPropagation();apptSheet(top.c,top.name)};
+ if($('#hparts'))$('#hparts').onclick=ev=>{ev.stopPropagation();partsSheet(top.c,top.t)};
  app.querySelectorAll('.mp a').forEach(a=>a.addEventListener('click',ev=>ev.stopPropagation()));
+ app.querySelectorAll('[data-appt]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const [ci,ti]=e.dataset.appt.split('|');const c=cars.find(x=>x.id===ci);apptSheet(c,c.tasks.find(t=>t.id===ti).name)});
  app.querySelectorAll('[data-parts]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const [ci,ti]=e.dataset.parts.split('|');const c=cars.find(x=>x.id===ci);partsSheet(c,c.tasks.find(t=>t.id===ti))});
  $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));$('#qf').onclick=()=>chooseCar(c=>fuelSheet(c));$('#qp').onclick=()=>chooseCar(c=>parkSheet(c));$('#qa').onclick=()=>carSheet();
  $('#tcost').onclick=()=>go({tab:'hist'})}
@@ -411,6 +414,7 @@ async function renderCar(c){
  if(ct==='info'){const F=INFO[c.type]||INFO.auto,inf=c.info||{},filled=F.filter(([k])=>inf[k]);
   h+=`<div class="card"><div class="row" style="margin-bottom:${filled.length?12:4}px"><div class="ic">${ico('note')}</div><div><b>Spickzettel</b><div class="mut">Reifendruck, Öl${c.type==='moto'?', Kette':''} & Co. immer dabei</div></div><button class="sec" id="info" style="flex:none;padding:9px 14px">${filled.length?'Ändern':'Ausfüllen'}</button></div>
   ${filled.length?`<div class="kv">${filled.map(([k,l])=>`<span class="k">${l}</span><span class="v cp" data-cp="${esc(inf[k])}">${esc(inf[k])}</span>`).join('')}</div>`:''}</div>`;
+  h+=`<div class="card park"><div class="ic">${ico('wrench')}</div><div style="flex:1;min-width:0" class="cp" id="shop"><b>${c.shop?esc(c.shop.name||'Meine Werkstatt'):'Meine Werkstatt'}</b><div class="mut">${c.shop?esc([c.shop.phone,c.shop.addr].filter(Boolean).join(' · '))||'Antippen zum Ändern':'Für Termine mit einem Tipp anrufen'}</div></div>${c.shop&&telUrl(c.shop.phone)?`<a class="lbtn" href="${telUrl(c.shop.phone)}">${ico('phone')} Anrufen</a>`:`<button class="sec" id="shop2" style="flex:none;padding:9px 14px">Eintragen</button>`}</div>`;
   h+=`<div class="card park"><div class="ic">${ico('pin')}</div><div style="flex:1;min-width:0" class="cp" id="park"><b>${c.park?'Geparkt '+ago(c.park.time):'Parkplatz merken'}</b><div class="mut">${c.park?esc(c.park.note)||'Antippen für Details':'Standort speichern und später hinfinden'}</div></div>${c.park?`<a class="lbtn" href="${mapsUrl(c.park)}" target="_blank" rel="noopener">${ico('route')} Route</a>`:`<button class="sec" id="park2" style="flex:none;padding:9px 14px">Merken</button>`}</div>`;
   h+=`<div class="card"><b>Farbe in der Garage</b><div class="mut" style="margin-bottom:12px">Wird gezeigt, solange kein Foto da ist.</div><div class="sw small">${CARCOLORS.map(([col,n])=>`<div><button data-col="${col}" class="${(c.color||'#475569')===col?'on':''}" style="background:${col}" aria-label="${n}"></button></div>`).join('')}</div></div>`;
   h+=`<div class="sec-t">Fahrzeugdaten</div><div class="card"><div class="kv">
@@ -434,7 +438,7 @@ async function renderCar(c){
  app.querySelectorAll('.cp[data-cp]').forEach(e=>e.onclick=async()=>{const v=e.dataset.cp;if(!v)return;try{await navigator.clipboard.writeText(v);toast(`„${v}“ kopiert`)}catch(err){toast(v)}});
  on('fuel',()=>fuelSheet(c));on('allf',()=>{view={...view,allFuel:true};history.replaceState(view,'');refresh()});
  app.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>fuelSheet(c,c.fuels.find(f=>f.id===e.dataset.f)));on('svc',()=>serviceSheet(c));on('tasks',()=>tasksSheet(c));
- on('info',()=>infoSheet(c));on('park',()=>parkSheet(c));on('park2',()=>parkSheet(c));
+ on('info',()=>infoSheet(c));on('shop',()=>shopSheet(c));on('shop2',()=>shopSheet(c));on('park',()=>parkSheet(c));on('park2',()=>parkSheet(c));
  app.querySelectorAll('[data-col]').forEach(b=>b.onclick=async()=>{c.color=b.dataset.col;await save();refresh()});
  const addPh=async()=>{const f=await pickFile();if(!f)return;const id=await storePhoto(f);c.photos.push(id);if(!c.cover)c.cover=id;await save();refresh()};
  on('addph',addPh);on('addph1',addPh);
@@ -494,7 +498,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div style="text-align:center;margin:22px 0 0"><button class="link" id="wipe" style="color:var(--red);font-size:14px;font-weight:600">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.2.1</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.3</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -757,13 +761,13 @@ function recompute(c){for(const t of c.tasks){const hs=c.services.filter(s=>s.ta
 
 function taskSheet(c,t){const d=due(c,t);
  const s=sheet(`<h3>${esc(t.name)}</h3><div style="margin:6px 0 2px"><span class="pill p-${d.st}">${STL[d.st]}</span> <span class="mut">${d.st==='unk'?'Noch nicht bekannt, wann zuletzt gemacht':esc(d.label)}</span></div>
- <button class="full" id="done" style="margin-top:12px">✔︎ Erledigt – Service eintragen</button>${myParts(t).length?`<div class="card" style="margin:10px 0 0;padding:4px 14px 12px">${myPartsHtml(t)}</div>`:''}${`<button class="sec full" id="parts" style="margin-top:8px">${ico('box')} Teile${myParts(t).length?` (${myParts(t).length} gespeichert)`:''}</button>`}
+ <button class="full" id="done" style="margin-top:12px">✔︎ Erledigt – Service eintragen</button>${myParts(t).length?`<div class="card" style="margin:10px 0 0;padding:4px 14px 12px">${myPartsHtml(t)}</div>`:''}${`<button class="sec full" id="parts" style="margin-top:8px">${ico('box')} Teile${myParts(t).length?` (${myParts(t).length} gespeichert)`:''}</button>`}<button class="sec full" id="appt" style="margin-top:8px">${ico('phone')} Werkstatt-Termin</button>
  <label>Zuletzt gemacht am</label><div class="row"><input id="ld" type="date" value="${t.lastDate||''}"><input id="lk" inputmode="numeric" placeholder="bei km" value="${t.lastKm??''}"></div>
  <div class="row"><div><label>Alle … km</label><input id="ik" inputmode="numeric" value="${t.km??''}"></div><div><label>Alle … Monate</label><input id="im" inputmode="numeric" value="${t.months??''}"></div></div>
  <div class="mut" style="margin-top:6px">Ein Feld leer lassen, wenn es nur nach Zeit oder nur nach km geht. Fällig ist, was zuerst erreicht wird.</div>
  <label>Name</label><input id="nm" value="${esc(t.name)}">
  <div class="row" style="margin-top:16px"><button class="del" id="del">Entfernen</button><button id="ok">Speichern</button></div>`);
- s.querySelector('#done').onclick=()=>serviceSheet(c,null,t.id);if(s.querySelector('#parts'))s.querySelector('#parts').onclick=()=>partsSheet(c,t);
+ s.querySelector('#done').onclick=()=>serviceSheet(c,null,t.id);if(s.querySelector('#parts'))s.querySelector('#parts').onclick=()=>partsSheet(c,t);s.querySelector('#appt').onclick=()=>apptSheet(c,t.name);
  s.querySelector('#ok').onclick=async()=>{const nm=val(s,'nm');if(nm)t.name=nm;const ld=val(s,'ld')||null,lk=num(val(s,'lk'));
   if(ld!==t.lastDate||lk!==t.lastKm)t.fromSvc=false;t.lastDate=ld;t.lastKm=lk;t.km=num(val(s,'ik'));t.months=num(val(s,'im'));
   if(lk!=null&&(c.km==null||lk>c.km))c.km=lk;await save();refresh()};
@@ -815,6 +819,29 @@ function partsSheet(c,t){const P=partsFor(t);const kba=[c.hsn,c.tsn].filter(Bool
  s.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{t.parts.splice(+b.dataset.del,1);await save();await refresh();partsSheet(c,t)});
  s.querySelector('#padd').onclick=async()=>{const name=val(s,'pnm'),nr=val(s,'pnr');const url=normUrl(val(s,'purl'));
   if(!name&&!nr){toast('Bitte einen Namen oder eine Artikelnummer eingeben');return}t.parts.push({name:name||nr,nr:name?nr:'',url});await save();await refresh();partsSheet(c,t);toast('Teil gespeichert')}}
+
+const telUrl=n=>{const d=String(n||'').replace(/[^\d+]/g,'');return d.length>=5?'tel:'+d:''};
+function shopSheet(c,back){const w=c.shop||{};
+ const s=sheet(`<h3>Meine Werkstatt</h3><div class="mut">${vIcon(c)} ${esc(vName(c))}</div><label>Name</label><input id="wn" value="${esc(w.name||'')}" placeholder="z. B. Autohaus Müller"><label>Telefon</label><input id="wp" type="tel" inputmode="tel" value="${esc(w.phone||'')}" placeholder="z. B. 030 1234567"><label>Webseite / Online-Termin (optional)</label><input id="wu" inputmode="url" value="${esc(w.url||'')}" placeholder="https://…"><label>Adresse (optional)</label><input id="wa" value="${esc(w.addr||'')}" placeholder="Straße, Ort">
+ <div class="row" style="margin-top:16px">${c.shop?'<button class="del" id="wdel">Entfernen</button>':''}<button id="wok">Speichern</button></div>${cars.length>1&&!c.shop&&cars.some(x=>x.shop)?`<button class="link full" id="wcopy" style="margin-top:8px">Werkstatt von ${esc(vName(cars.find(x=>x.shop)))} übernehmen</button>`:''}`);
+ s.querySelector('#wok').onclick=async()=>{const n=val(s,'wn'),p=val(s,'wp');if(!n&&!p){toast('Bitte Name oder Telefon eingeben');return}c.shop={name:n,phone:p,url:normUrl(val(s,'wu')),addr:val(s,'wa')};await save();await refresh();toast('Werkstatt gespeichert');if(back)back()};
+ if(s.querySelector('#wdel'))s.querySelector('#wdel').onclick=async()=>{c.shop=null;await save();refresh()};
+ if(s.querySelector('#wcopy'))s.querySelector('#wcopy').onclick=async()=>{c.shop={...cars.find(x=>x.shop).shop};await save();await refresh();toast('Übernommen');if(back)back()}}
+function apptSheet(c,name){const w=c.shop;if(!w)return shopSheet(c,()=>apptSheet(c,name));
+ const tel=telUrl(w.phone),web=safeUrl(w.url),d=new Date();d.setDate(d.getDate()+7);
+ const s=sheet(`<h3>Werkstatt-Termin</h3><div class="mut">${vIcon(c)} ${esc(vName(c))}${name?' · '+esc(name):''}</div>
+ <div class="card park" style="margin-top:12px"><div class="ic">${ico('wrench')}</div><div style="flex:1;min-width:0"><b>${esc(w.name||'Werkstatt')}</b><div class="mut">${esc([w.phone,w.addr].filter(Boolean).join(' · '))}</div></div><button class="sec" id="wed" style="flex:none;padding:8px 12px">Ändern</button></div>
+ <div class="row">${tel?`<a class="lbtn" href="${tel}">${ico('phone')} Anrufen</a>`:''}${web?`<a class="lbtn" style="background:var(--card2);color:var(--ink)" href="${esc(web)}" target="_blank" rel="noopener">Online buchen</a>`:''}</div>
+ ${c.hsn||c.vin?`<div class="mut" style="margin-top:10px">Für das Gespräch: ${esc([c.plate,c.hsn&&c.tsn?`HSN/TSN ${c.hsn} ${c.tsn}`:'',c.km!=null?fmtKm(c.km):''].filter(Boolean).join(' · '))}</div>`:''}
+ <div class="sec-t">Termin bekommen? Eintragen</div><div class="card"><div class="row"><div><label style="margin-top:0">Datum</label><input id="ad" type="date" value="${iso(d)}"></div><div><label style="margin-top:0">Uhrzeit</label><input id="at" type="time" value="08:00"></div></div>
+ <button class="full" id="acal" style="margin-top:12px">${ico('cal')} In den Kalender (mit Erinnerung)</button></div>`);
+ s.querySelector('#wed').onclick=()=>shopSheet(c,()=>apptSheet(c,name));
+ s.querySelector('#acal').onclick=()=>{const dt=val(s,'ad'),tm=val(s,'at')||'08:00';if(!dt){toast('Bitte ein Datum wählen');return}
+  const st=dt.replace(/-/g,'')+'T'+tm.replace(':','')+'00',e=new Date(`${dt}T${tm}`);e.setHours(e.getHours()+1);const en=iso(e).replace(/-/g,'')+'T'+String(e.getHours()).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0')+'00';
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GarageBook//DE','BEGIN:VEVENT',`UID:gb-appt-${uid()}@garagebook`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART:${st}`,`DTEND:${en}`,
+   `SUMMARY:${icsEsc('Werkstatt: '+(name||'Service')+' – '+vName(c))}`,`LOCATION:${icsEsc([w.name,w.addr].filter(Boolean).join(', '))}`,`DESCRIPTION:${icsEsc([w.phone?'Tel. '+w.phone:'',c.plate].filter(Boolean).join(' · '))}`,
+   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Werkstatt-Termin','TRIGGER:-PT2H','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Werkstatt-Termin morgen','TRIGGER:-P1D','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.target='_blank';document.body.appendChild(a);a.click();a.remove();toast('Termin – „Hinzufügen“ antippen')}}
 const icsEsc=v=>String(v).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 function icsExport(){const ev=[],stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',ymd=d=>d.replace(/-/g,'');
  const next=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ymd(iso(x))};
@@ -832,6 +859,7 @@ function openNote(){if(settings.openNote===false||document.querySelector('.banne
  b.innerHTML=`<div class="ic" style="${ov?'background:var(--redS);color:var(--red)':''}">${ico('bell')}</div><div style="flex:1;min-width:0"><b>${L.length===1?'1 Punkt ist fällig':`${L.length} Punkte sind fällig`}</b><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(L.slice(0,3).map(x=>x.name).join(', '))}</div></div>`;
  b.onclick=()=>{b.remove();go({tab:'dash'})};document.body.appendChild(b);setTimeout(()=>{b.style.transition='opacity .4s';b.style.opacity=0;setTimeout(()=>b.remove(),400)},5000)}
 const T0=Date.now();
+setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&!window._reloadPending)sp.remove()},5000);
 function updReload(){try{sessionStorage.setItem('gb-skip','1')}catch(e){}location.reload()}
 function endSplash(){const sp=$('#splash');if(!sp){openNote();return}if(settings.splash===false||document.documentElement.classList.contains('nosplash')){sp.remove();openNote();return}
  const go2=()=>{if(!sp.isConnected)return;if(window._reloadPending){updReload();return}sp.classList.add('out');setTimeout(()=>{sp.remove();openNote()},450)};sp.onclick=go2;setTimeout(go2,Math.max(0,2300-(Date.now()-T0)))}
