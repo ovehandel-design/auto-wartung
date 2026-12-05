@@ -336,7 +336,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div class="sec-t">Zurücksetzen</div><div class="card"><button class="del full" id="wipe">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.6</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.7</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -364,9 +364,11 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  <div class="seg" style="margin:10px 0"><button data-ty="auto" class="${type==='auto'?'on':''}">🚗 Auto</button><button data-ty="moto" class="${type==='moto'?'on':''}">🏍️ Motorrad</button></div>
  <div class="seg" id="fuelSeg" style="margin:0 0 10px;${type==='moto'?'display:none':''}"><button data-fu="benzin" class="${fuel==='benzin'?'on':''}">⛽ Benzin</button><button data-fu="diesel" class="${fuel==='diesel'?'on':''}">⛽ Diesel</button></div>
  <div class="card" style="padding:12px 14px;margin:0"><b>📄 Daten vom Fahrzeugschein übernehmen</b>
+ ${OCR_KEY?`<button class="full" id="ocr" style="margin-top:8px">📷 Fahrzeugschein fotografieren</button><div class="mut" style="margin-top:6px">Die Felder werden automatisch ausgefüllt. Zum Auslesen wird das Foto an den Dienst OCR.space geschickt, gespeichert wird es nur auf deinem Handy.</div>`:''}
+ <details style="margin-top:8px"${OCR_KEY?'':' open'}><summary class="mut">${OCR_KEY?'Ohne Upload: Text selbst einfügen':'Text vom Fahrzeugschein einfügen'}</summary>
  <div class="mut" style="margin:6px 0 8px">1. Fahrzeugschein-Foto in der <b>Fotos-App</b> öffnen<br>2. Unten rechts auf das <b>Text-Symbol</b> tippen<br>3. Text lange drücken → <b>Alle auswählen</b> → <b>Kopieren</b><br>4. Hier auf <b>Einfügen</b> tippen</div>
- <div class="row"><button id="paste">📋 Einfügen</button><button class="sec" id="scan">📷 Foto speichern</button></div>
- <textarea id="ocrtxt" placeholder="…oder Text hier hinein einfügen" style="margin-top:8px;min-height:46px"></textarea>
+ <div class="row"><button class="sec" id="paste">📋 Einfügen</button><button class="sec" id="scan">📷 Foto speichern</button></div>
+ <textarea id="ocrtxt" placeholder="…oder Text hier hinein einfügen" style="margin-top:8px;min-height:46px"></textarea></details>
  <div id="scanst" class="mut" style="margin-top:6px"></div></div>
  <label>Name (z. B. „Mein Golf“)</label><input id="name" value="${esc(c.name)}">
  <div class="row"><div><label>Marke</label><input id="make" value="${esc(c.make)}"></div><div><label>Modell</label><input id="model" value="${esc(c.model)}"></div></div>
@@ -380,7 +382,7 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
  <div class="row" style="margin-top:16px">${isNew?'<button class="sec" id="cancel">Abbrechen</button>':'<button class="del" id="del">Löschen</button>'}<button id="ok">Speichern</button></div>`);
  s.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;s.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('#fuelSeg').style.display=type==='moto'?'none':''});
  s.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{fuel=b.dataset.fu;s.querySelectorAll('[data-fu]').forEach(x=>x.classList.toggle('on',x===b))});
- s.querySelector('#scan').onclick=()=>scanSchein(s);
+ s.querySelector('#scan').onclick=()=>scanSchein(s);if(s.querySelector('#ocr'))s.querySelector('#ocr').onclick=()=>ocrSchein(s);
  const ta=s.querySelector('#ocrtxt');ta.addEventListener('input',()=>{if(ta.value.length>20)fillFromText(s,ta.value)});
  s.querySelector('#paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){toast('Zwischenablage ist leer');return}ta.value=t;fillFromText(s,t)}catch(e){ta.focus();toast('Tippe ins Textfeld und wähle „Einfügen“')}};
  s.querySelector('#ok').onclick=async()=>{
@@ -398,6 +400,18 @@ function carSheet(c){const isNew=!c;c=c||newCar();let type=c.type,fuel=c.fuel||'
   for(const p of allPhotoIds(c))await phDel(p);cars=cars.filter(x=>x!==c);await save();go({tab:'veh'})}}
 
 // ---------- Fahrzeugschein: Text per iPhone-Texterkennung (Live Text) einfügen ----------
+// Online-Texterkennung über OCR.space (kostenloser Schlüssel)
+const OCR_KEY='K8457848900021488957';
+async function ocrSchein(s){const f=await pickFile(false);if(!f)return;const st=s.querySelector('#scanst'),btn=s.querySelector('#ocr');
+ btn.disabled=true;st.textContent='⏳ Fahrzeugschein wird gelesen …';
+ try{s._scanPhoto=await shrink(f,2200);let small=await shrink(f,1600);if(small.length>1.3e6)small=await shrink(f,1200);
+  const fd=new FormData();fd.append('apikey',OCR_KEY);fd.append('language','ger');fd.append('OCREngine','2');fd.append('scale','true');fd.append('detectOrientation','true');fd.append('base64Image',small);
+  const r=await fetch('https://api.ocr.space/parse/image',{method:'POST',body:fd});const j=await r.json();
+  const text=(j.ParsedResults||[]).map(x=>x.ParsedText||'').join('\n');
+  if(!text.trim())throw new Error(Array.isArray(j.ErrorMessage)?j.ErrorMessage.join(' '):(j.ErrorMessage||'leer'));
+  s.querySelector('#ocrtxt').value=text;fillFromText(s,text)}
+ catch(e){st.textContent='Das Lesen hat nicht geklappt (Internet nötig). Versuch ein schärferes Foto oder füll die Felder kurz selbst aus. Das Foto wird trotzdem gespeichert.'}
+ finally{btn.disabled=false}}
 async function scanSchein(s){const f=await pickFile(false);if(!f)return;const st=s.querySelector('#scanst');
  try{s._scanPhoto=await shrink(f,2200);st.textContent='✅ Foto wird beim Speichern unter „Dokumente“ abgelegt.'}catch(e){st.textContent='Foto konnte nicht geladen werden.'}}
 function fillFromText(s,text){const found=parseSchein(text||'');let n=0;
