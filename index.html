@@ -122,6 +122,14 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--pri);background:
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 .banner{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);max-width:520px;margin:0 auto;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 34px #0000003a;animation:bdn .35s ease-out;cursor:pointer}
 @keyframes bdn{from{transform:translateY(-120%)}}
+.tut{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 20px);animation:fade .25s}
+.tut .skip{align-self:flex-end;background:none;color:var(--mut);padding:8px 4px;font-weight:600}
+.tut .sl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;animation:tin .3s ease-out}
+@keyframes tin{from{opacity:0;transform:translateX(24px)}}
+.tut .tic{width:112px;height:112px;border-radius:36px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--pri);display:flex;align-items:center;justify-content:center;margin-bottom:8px}.tut .tic svg{width:56px;height:56px}
+.tut h2{font-family:var(--round);font-size:28px;font-weight:800;margin:0;letter-spacing:-.02em}.tut p{margin:0;color:var(--mut);font-size:16px;max-width:340px;line-height:1.5}.tut p b{color:var(--ink)}
+.dots{display:flex;gap:7px;justify-content:center;margin:18px 0}.dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:.25s}.dots i.on{width:24px;background:var(--acc)}
+details.faq{border-top:1px solid var(--line);padding:12px 0}details.faq:first-child{border-top:0;padding-top:2px}details.faq summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}details.faq summary::-webkit-details-marker{display:none}details.faq summary::after{content:'+';color:var(--pri);font-size:20px;line-height:1}details.faq[open] summary::after{content:'–'}details.faq p{margin:8px 0 0;color:var(--mut);font-size:15px}
 </style>
 </head>
 <body>
@@ -186,6 +194,7 @@ const I={
  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'};
 const ico=(n,cls='')=>`<svg class="si ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const vIcon=c=>ico(c.type==='moto'?'moto':'car');
@@ -412,9 +421,9 @@ async function renderCar(c){
   h+=`</div><button id="svc" class="full" style="margin-top:12px">${ico('plus')} Service eintragen</button></div><div class="sec-t">Fotos</div><div class="card"><div class="gallery" id="gal"></div><button class="sec full" id="addph" style="margin-top:10px">${ico('cam')} Foto hinzufügen</button></div>`;
   h+=`<div class="sec-t">Rechnungen & Dokumente</div><div class="card"><div class="gallery" id="docs"></div><div class="mut" id="nodocs" style="display:none">Rechnungsfotos hängst du beim Service-Eintrag an. Der Fahrzeugschein landet hier automatisch.</div></div>`}
  if(ct==='info'){const F=INFO[c.type]||INFO.auto,inf=c.info||{},filled=F.filter(([k])=>inf[k]);
+  h+=`<div class="card park"><div class="ic">${ico('wrench')}</div><div style="flex:1;min-width:0" class="cp" id="shop"><b>${c.shop?esc(c.shop.name||'Meine Werkstatt'):'Meine Werkstatt'}</b><div class="mut">${c.shop?esc([c.shop.phone,c.shop.addr].filter(Boolean).join(' · '))||'Antippen zum Ändern':'Für Termine mit einem Tipp anrufen'}</div></div>${c.shop&&telUrl(c.shop.phone)?`<a class="lbtn" href="${telUrl(c.shop.phone)}">${ico('phone')} Anrufen</a>`:`<button class="sec" id="shop2" style="flex:none;padding:9px 14px">Eintragen</button>`}</div>`;
   h+=`<div class="card"><div class="row" style="margin-bottom:${filled.length?12:4}px"><div class="ic">${ico('note')}</div><div><b>Spickzettel</b><div class="mut">Reifendruck, Öl${c.type==='moto'?', Kette':''} & Co. immer dabei</div></div><button class="sec" id="info" style="flex:none;padding:9px 14px">${filled.length?'Ändern':'Ausfüllen'}</button></div>
   ${filled.length?`<div class="kv">${filled.map(([k,l])=>`<span class="k">${l}</span><span class="v cp" data-cp="${esc(inf[k])}">${esc(inf[k])}</span>`).join('')}</div>`:''}</div>`;
-  h+=`<div class="card park"><div class="ic">${ico('wrench')}</div><div style="flex:1;min-width:0" class="cp" id="shop"><b>${c.shop?esc(c.shop.name||'Meine Werkstatt'):'Meine Werkstatt'}</b><div class="mut">${c.shop?esc([c.shop.phone,c.shop.addr].filter(Boolean).join(' · '))||'Antippen zum Ändern':'Für Termine mit einem Tipp anrufen'}</div></div>${c.shop&&telUrl(c.shop.phone)?`<a class="lbtn" href="${telUrl(c.shop.phone)}">${ico('phone')} Anrufen</a>`:`<button class="sec" id="shop2" style="flex:none;padding:9px 14px">Eintragen</button>`}</div>`;
   h+=`<div class="card park"><div class="ic">${ico('pin')}</div><div style="flex:1;min-width:0" class="cp" id="park"><b>${c.park?'Geparkt '+ago(c.park.time):'Parkplatz merken'}</b><div class="mut">${c.park?esc(c.park.note)||'Antippen für Details':'Standort speichern und später hinfinden'}</div></div>${c.park?`<a class="lbtn" href="${mapsUrl(c.park)}" target="_blank" rel="noopener">${ico('route')} Route</a>`:`<button class="sec" id="park2" style="flex:none;padding:9px 14px">Merken</button>`}</div>`;
   h+=`<div class="card"><b>Farbe in der Garage</b><div class="mut" style="margin-bottom:12px">Wird gezeigt, solange kein Foto da ist.</div><div class="sw small">${CARCOLORS.map(([col,n])=>`<div><button data-col="${col}" class="${(c.color||'#475569')===col?'on':''}" style="background:${col}" aria-label="${n}"></button></div>`).join('')}</div></div>`;
   h+=`<div class="sec-t">Fahrzeugdaten</div><div class="card"><div class="kv">
@@ -483,7 +492,7 @@ function renderSettings(){
  const canBadge='setAppBadge' in navigator,sa=isStandalone();
  const th=settings.theme||'auto';
  const acc=settings.accent||'orange';
- app.innerHTML=`<div class="sec-t">Design</div><div class="card"><b>Akzentfarbe</b><div class="mut" style="margin-bottom:14px">Färbt Knöpfe, Menü und Anzeigen.</div><div class="sw">${ACCENTS.map(a=>`<div><button data-acc="${a[0]}" class="${acc===a[0]?'on':''}" style="background:${a[2]};color:${a[4]}" aria-label="${a[1]}">${acc===a[0]?ico('check'):''}</button><small>${a[1]}</small></div>`).join('')}</div>
+ app.innerHTML=`<div class="card park cp" id="help" style="margin-top:4px"><div class="ic">${ico('info')}</div><div style="flex:1"><b>Hilfe & Anleitung</b><div class="mut">So funktioniert GarageBook</div></div><span class="mut">${ico('right')}</span></div><div class="sec-t">Design</div><div class="card"><b>Akzentfarbe</b><div class="mut" style="margin-bottom:14px">Färbt Knöpfe, Menü und Anzeigen.</div><div class="sw">${ACCENTS.map(a=>`<div><button data-acc="${a[0]}" class="${acc===a[0]?'on':''}" style="background:${a[2]};color:${a[4]}" aria-label="${a[1]}">${acc===a[0]?ico('check'):''}</button><small>${a[1]}</small></div>`).join('')}</div>
  <div style="margin:18px 0 8px"><b>Hell oder dunkel</b></div><div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([k,v])=>`<button data-th="${k}" class="${th===k?'on':''}">${v}</button>`).join('')}</div>
  <div class="srow" style="margin-top:16px;padding-top:14px"><div><b>Startanimation</b><div class="mut">Kurzes Intro beim Öffnen der App.</div></div><button id="spl" class="tg ${settings.splash!==false?'on':''}" aria-label="Startanimation"></button></div></div>
  ${cars.length>1?`<div class="sec-t">Reihenfolge der Fahrzeuge</div><div class="card" style="padding:4px 14px">${cars.map((c,i)=>`<div class="item" style="cursor:default"><span>${vIcon(c)}</span><div class="t"><b>${esc(vName(c))}</b></div><button class="sec" data-up="${i}" style="padding:6px 12px" ${i?'':'disabled'}>↑</button><button class="sec" data-dn="${i}" style="padding:6px 12px" ${i<cars.length-1?'':'disabled'}>↓</button></div>`).join('')}</div>`:''}
@@ -498,11 +507,12 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div style="text-align:center;margin:22px 0 0"><button class="link" id="wipe" style="color:var(--red);font-size:14px;font-weight:600">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.3</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.4</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
  $('#exp').onclick=exportBackup;$('#imp').onclick=importBackup;
+ $('#help').onclick=helpSheet;
  $('#onote').onclick=async()=>{settings.openNote=settings.openNote===false;await save();renderSettings()};
  $('#spl').onclick=async()=>{settings.splash=settings.splash===false;applyTheme();await save();renderSettings()};
  app.querySelectorAll('[data-nt]').forEach(b=>b.onclick=async()=>{settings.notify={task:true,hu:true,ins:true,tire:true,km:true,...(settings.notify||{})};settings.notify[b.dataset.nt]=!settings.notify[b.dataset.nt];await save();renderSettings()});
@@ -842,6 +852,30 @@ function apptSheet(c,name){const w=c.shop;if(!w)return shopSheet(c,()=>apptSheet
    `SUMMARY:${icsEsc('Werkstatt: '+(name||'Service')+' – '+vName(c))}`,`LOCATION:${icsEsc([w.name,w.addr].filter(Boolean).join(', '))}`,`DESCRIPTION:${icsEsc([w.phone?'Tel. '+w.phone:'',c.plate].filter(Boolean).join(' · '))}`,
    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Werkstatt-Termin','TRIGGER:-PT2H','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Werkstatt-Termin morgen','TRIGGER:-P1D','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.target='_blank';document.body.appendChild(a);a.click();a.remove();toast('Termin – „Hinzufügen“ antippen')}}
+
+const TUT=[['car','Willkommen bei GarageBook','Behalte Wartung, Termine und Kosten für <b>Auto und Motorrad</b> im Blick. Alles bleibt nur auf deinem iPhone.'],
+ ['plus','Fahrzeug anlegen','Unter <b>Fahrzeuge › +</b> wählst du Auto oder Motorrad, Marke und Modell. Den Fahrzeugschein kannst du abfotografieren.'],
+ ['wrench','Wartung im Griff','Tipp jeden Wartungspunkt einmal an und trag ein, <b>wann er zuletzt gemacht wurde</b>. Danach zeigt dir der Ring oben, was als Nächstes kommt. Gemacht? <b>„Erledigt“</b> tippen.'],
+ ['gauge','km-Stand & Tanken','Halte den <b>km-Stand</b> aktuell, dann stimmen die km-Intervalle. Beim <b>Tanken</b> Liter und km eintragen, die App rechnet deinen Verbrauch aus.'],
+ ['phone','Teile & Werkstatt','Bei fälligen Punkten findest du <b>Teile</b> (mit deinem Bestell-Link) und den <b>Werkstatt-Knopf</b> zum Anrufen. Deine Werkstatt trägst du unter <b>Fahrzeug › Infos</b> ein.'],
+ ['bell','Erinnerungen & Backup','In den <b>Einstellungen</b>: Zahl am App-Icon, Termine in den Kalender, Farben und dein <b>Backup</b>. Diese Anleitung findest du dort jederzeit unter <b>Hilfe</b>.']];
+function tutorial(){let i=0;document.querySelectorAll('.tut').forEach(x=>x.remove());const t=document.createElement('div');t.className='tut';document.body.appendChild(t);
+ const done=async()=>{t.remove();if(!settings.tutSeen){settings.tutSeen=true;await save()}};
+ const draw=()=>{const [ic,h,p]=TUT[i],last=i===TUT.length-1;
+  t.innerHTML=`<button class="skip" id="tsk">${last?'':'Überspringen'}</button><div class="sl"><div class="tic">${ico(ic)}</div><h2>${h}</h2><p>${p}</p></div><div class="dots">${TUT.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="row">${i?'<button class="sec" id="tbk">Zurück</button>':''}<button id="tnx">${last?'Los geht’s':'Weiter'}</button></div>`;
+  t.querySelector('#tsk').onclick=done;t.querySelector('#tnx').onclick=()=>{if(last)done();else{i++;draw()}};const bk=t.querySelector('#tbk');if(bk)bk.onclick=()=>{i--;draw()}};
+ let x0=null;t.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});t.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx<-50&&i<TUT.length-1){i++;draw()}else if(dx>50&&i>0){i--;draw()}});
+ draw()}
+const FAQ=[['Wo trage ich meine Werkstatt ein?','Fahrzeuge › Fahrzeug antippen › Reiter „Infos“ › ganz oben „Meine Werkstatt“. Danach kannst du bei jedem fälligen Punkt direkt anrufen.'],
+ ['Wie trage ich ein, wann etwas zuletzt gemacht wurde?','Im Fahrzeug unter „Wartung“ den Punkt antippen und „Zuletzt gemacht am“ (Datum und km) ausfüllen. Oder einen Service eintragen und die Punkte anhaken.'],
+ ['Wie speichere ich ein Teil zum Bestellen?','Wartungspunkt antippen › „Teile“ › Name, Artikelnummer und den Link aus Safari eintragen. Wenn der Punkt fällig ist, steht das Teil mit „Bestellen“ in der Übersicht.'],
+ ['Warum kommen keine Push-Mitteilungen?','Dafür bräuchte die App einen Server. Nutze stattdessen die Zahl am App-Icon und „Termine in den Kalender“ unter Einstellungen › Benachrichtigungen.'],
+ ['Wie merke ich mir, wo ich geparkt habe?','Übersicht › „Parken“ › „Hier geparkt“. Später bringt dich „Route“ mit Apple Karten hin.'],
+ ['Wie ändere ich die Farben?','Einstellungen › Design: Akzentfarbe, hell/dunkel und die Startanimation. Die Farbe eines Fahrzeugs stellst du unter Fahrzeug › Infos ein.'],
+ ['Sind meine Daten sicher?','Alles liegt nur auf diesem iPhone. Erstell ab und zu unter Einstellungen ein Backup und leg es in iCloud Drive. Wichtig: Wenn du die App vom Home-Bildschirm löschst, sind die Daten weg.'],
+ ['Wie bekomme ich ein Update?','Die App holt sich Updates von selbst. App einmal ganz schließen und wieder öffnen, die Version steht unten in den Einstellungen.']];
+function helpSheet(){const s=sheet(`<h3>Hilfe</h3><div class="mut">Kurz erklärt, wie GarageBook funktioniert.</div><button class="full" id="htut" style="margin:14px 0">${ico('info')} Einführung nochmal ansehen</button><div class="card">${FAQ.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`);
+ s.querySelector('#htut').onclick=()=>{closeSheet();tutorial()}}
 const icsEsc=v=>String(v).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 function icsExport(){const ev=[],stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',ymd=d=>d.replace(/-/g,'');
  const next=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ymd(iso(x))};
@@ -854,15 +888,15 @@ function icsExport(){const ev=[],stamp=new Date().toISOString().replace(/[-:]/g,
  if(!ev.length){toast('Keine Termine mit Datum gefunden');return}
  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GarageBook//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.target='_blank';document.body.appendChild(a);a.click();a.remove();toast(`${ev.length} Termin(e) – „Alle hinzufügen“ antippen`)}
-function openNote(){if(settings.openNote===false||document.querySelector('.banner'))return;const L=notifyDue();if(!L.length)return;
+function openNote(){if(settings.openNote===false||document.querySelector('.tut')||document.querySelector('.banner'))return;const L=notifyDue();if(!L.length)return;
  const b=document.createElement('div');b.className='banner';const ov=L.some(x=>x.d.st==='over');
  b.innerHTML=`<div class="ic" style="${ov?'background:var(--redS);color:var(--red)':''}">${ico('bell')}</div><div style="flex:1;min-width:0"><b>${L.length===1?'1 Punkt ist fällig':`${L.length} Punkte sind fällig`}</b><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(L.slice(0,3).map(x=>x.name).join(', '))}</div></div>`;
  b.onclick=()=>{b.remove();go({tab:'dash'})};document.body.appendChild(b);setTimeout(()=>{b.style.transition='opacity .4s';b.style.opacity=0;setTimeout(()=>b.remove(),400)},5000)}
 const T0=Date.now();
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&!window._reloadPending)sp.remove()},5000);
 function updReload(){try{sessionStorage.setItem('gb-skip','1')}catch(e){}location.reload()}
-function endSplash(){const sp=$('#splash');if(!sp){openNote();return}if(settings.splash===false||document.documentElement.classList.contains('nosplash')){sp.remove();openNote();return}
- const go2=()=>{if(!sp.isConnected)return;if(window._reloadPending){updReload();return}sp.classList.add('out');setTimeout(()=>{sp.remove();openNote()},450)};sp.onclick=go2;setTimeout(go2,Math.max(0,2300-(Date.now()-T0)))}
+function endSplash(){const sp=$('#splash');if(!sp){if(!settings.tutSeen)tutorial();else openNote();return}if(settings.splash===false||document.documentElement.classList.contains('nosplash')){sp.remove();if(!settings.tutSeen)tutorial();else openNote();return}
+ const go2=()=>{if(!sp.isConnected)return;if(window._reloadPending){updReload();return}if(!settings.tutSeen)tutorial();sp.classList.add('out');setTimeout(()=>{sp.remove();openNote()},450)};sp.onclick=go2;setTimeout(go2,Math.max(0,2300-(Date.now()-T0)))}
 
 // ================= Start =================
 (async()=>{cars=(await kvGet('cars'))||[];cars.forEach(migrate);settings={...settings,...((await kvGet('settings'))||{})};applyTheme();
