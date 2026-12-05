@@ -68,6 +68,24 @@ nav button{flex:1;background:none;color:var(--mut);display:flex;flex-direction:c
 nav button svg{width:26px;height:26px}nav button.on{color:var(--pri)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
 .badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;font-weight:700;text-align:center;margin-left:6px;vertical-align:2px}
+.hero2{background:linear-gradient(135deg,var(--pri),color-mix(in srgb,var(--pri) 55%,#0f172a));color:#fff;border-radius:20px;padding:16px 16px 14px;margin:4px 0 14px;cursor:pointer;position:relative;overflow:hidden}
+.hero2.over{background:linear-gradient(135deg,#dc2626,#7f1d1d)}.hero2.soon{background:linear-gradient(135deg,#d97706,#78350f)}
+.hero2 .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;font-weight:700}.hero2 .n{font-size:21px;font-weight:700;margin:4px 0 2px}
+.hero2 .c{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.hero2 .s{font-size:14px;opacity:.85}
+.bar{height:6px;border-radius:99px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;border-radius:99px;background:currentColor}
+.hero2 .bar{background:#ffffff40}.hero2 .bar>i{background:#fff}
+.acts{display:flex;justify-content:space-around;margin:0 0 16px}.acts button{background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0}
+.acts button span{width:56px;height:56px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--line)}
+.garage{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 6px;padding:0 16px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.garage::-webkit-scrollbar{display:none}
+.gcar{flex:0 0 78%;scroll-snap-align:start;height:150px;border-radius:18px;background:var(--soft) center/cover no-repeat;position:relative;overflow:hidden;cursor:pointer;box-shadow:var(--shadow)}.gcar.solo{flex-basis:100%}
+.gcar .ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#000a);padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.gcar .emo{position:absolute;top:22px;left:0;right:0;text-align:center;font-size:54px}
+.gcar .km{font-size:20px;font-weight:800}.gcar .tag{position:absolute;top:10px;right:10px;background:#000a;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px}
+.gcar .kmb{position:absolute;top:10px;left:10px;background:#fff;color:#0f172a;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;border:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.stats>div{padding:12px 14px;border-color:var(--line);border-style:solid;border-width:0}.stats>div:nth-child(odd){border-right-width:1px}.stats>div:nth-child(-n+2){border-bottom-width:1px}
+.stats b{display:block;font-size:19px;letter-spacing:-.01em}
+.h2{font-size:19px;font-weight:700;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}.h2 small{font-size:13px;color:var(--mut);font-weight:500}
 .status-ok{display:flex;gap:12px;align-items:center}.status-ok .ico{font-size:30px}
 </style>
 </head>
@@ -157,10 +175,11 @@ function due(c,t){
  if(kmLeft!=null)parts.push(kmLeft<=0?`${fmtKm(-kmLeft)} drüber`:`noch ${fmtKm(kmLeft)}`);
  if(dDate)parts.push(daysLeft<=0?`fällig seit ${fmtD(dDate)}`:`bis ${fmtD(dDate)}`);
  if(!parts.length)parts.push('Intervall fehlt');
- return{st,label:parts.join(' · '),sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+(minDays??(kmLeft!=null?kmLeft/40:9e8))}}
+ const pD=dDate?days(t.lastDate,today())/Math.max(1,days(t.lastDate,dDate)):0,pK=dKm!=null&&kmNow!=null?(kmNow-t.lastKm)/Number(t.km):0;
+ return{st,label:parts.join(' · '),daysLeft,kmLeft,pct:Math.max(0,Math.min(1,Math.max(pD,pK))),sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+(minDays??(kmLeft!=null?kmLeft/40:9e8))}}
 function deadline(date,shown){if(!date)return null;const d=days(today(),date);
  const st=d<0?'over':d<=settings.soonDays?'soon':'ok';
- return{st,label:d<0?`abgelaufen (${shown})`:d===0?`heute (${shown})`:`${shown} · in ${d} Tagen`,sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+d}}
+ return{st,daysLeft:d,pct:Math.max(0,Math.min(1,1-d/365)),label:d<0?`abgelaufen (${shown})`:d===0?`heute (${shown})`:`${shown} · in ${d} Tagen`,sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+d}}
 const fmtHU=v=>v?`${v.slice(5,7)}/${v.slice(0,4)}`:'–';
 const FREQ={m:'Monat',q:'Quartal',y:'Jahr'},FDIV={m:1,q:3,y:12};
 const insText=c=>[c.insurer,c.insAmount?`${fmtEur(c.insAmount)} / ${FREQ[c.insFreq||'m']}`:''].filter(Boolean).join(' · ');
@@ -177,7 +196,7 @@ const ageOf=ym=>{if(!ym)return null;const [y,m]=ym.split('-').map(Number),n=new 
 const tireAge=c=>ageOf(c.tireSince);
 function tireDue(c,since,km,max){if(!since)return{st:'unk',label:'Seit wann drauf? Antippen zum Eintragen',sort:9e9};const a=ageOf(since);
  const st=a>=max?'over':a>=max-6?'soon':'ok';const dr=km!=null&&c.km!=null&&c.km>=km?` · ${fmtKm(c.km-km)} gefahren`:'';
- return{st,label:`${fmtAge(a)} alt${dr}${st==='ok'?'':` · erneuern ab ${max/12} Jahren`}`,sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+(max-a)*30}}
+ return{st,pct:Math.min(1,a/max),daysLeft:Math.round((max-a)*30.4),label:`${fmtAge(a)} alt${dr}${st==='ok'?'':` · erneuern ab ${max/12} Jahren`}`,sort:(st==='over'?-1e7:st==='soon'?-1e6:0)+(max-a)*30}}
 const fmtAge=mo=>{const y=Math.floor(mo/12),m=mo%12;return [y?`${y} J.`:'',m||!y?`${m} Mon.`:''].filter(Boolean).join(' ')};
 const tireText=c=>{const a=tireAge(c);return [c.tireType==='allwetter'?'Allwetter':'Sommer/Winter',c.tireSince?`drauf seit ${fmtHU(c.tireSince)} (${fmtAge(Math.max(0,a))})`:'',c.tireKm!=null&&c.km!=null&&c.km>=c.tireKm?`${fmtKm(c.km-c.tireKm)} gefahren`:''].filter(Boolean).join(' · ')};
 const STL={over:'Überfällig',soon:'Bald',ok:'OK',unk:'Offen'};
@@ -222,25 +241,43 @@ const refresh=()=>render(true);
 // ---------- Dashboard ----------
 async function renderDash(){
  setHeader('Übersicht');
- if(!cars.length){app.innerHTML=`<div class="empty"><div style="font-size:60px">🚗</div><p style="font-size:17px;color:var(--ink)"><b>Willkommen!</b></p><p>Leg dein erstes Fahrzeug an. Am schnellsten mit einem Foto vom Fahrzeugschein.</p><button id="add">Fahrzeug anlegen</button></div>${installHint()}`;$('#add').onclick=()=>carSheet();return}
- const items=allDue();let h='';
- h+=`<div class="sec-t">Was steht an</div><div class="card">`;
- if(!items.length)h+=`<div class="status-ok"><span class="ico">✅</span><div><b>Alles im grünen Bereich</b><div class="mut">In den nächsten ${settings.soonDays} Tagen bzw. ${fmtKm(settings.soonKm)} ist nichts fällig.</div></div></div>`;
- for(const x of items)h+=`<div class="item" data-c="${x.c.id}"><span class="dot d-${x.d.st}"></span><div class="t"><b>${esc(x.name)}</b><div class="mut">${vIcon(x.c)} ${esc(vName(x.c))} · ${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
- const open=cars.reduce((n,c)=>n+c.tasks.filter(t=>!t.lastDate&&t.lastKm==null).length,0);
- if(open)h+=`<div class="mut" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">ℹ️ Bei ${open} Punkt(en) fehlt noch „zuletzt gemacht“. Im Fahrzeug antippen und eintragen, dann rechnet die App sie mit.</div>`;
- h+=`</div><div class="quick" style="grid-template-columns:1fr 1fr 1fr"><button id="qs">🔧 Service</button><button class="sec" id="qf">⛽ Tanken</button><button class="sec" id="qk">📍 km</button></div>`;
+ if(!cars.length){app.innerHTML=`<div class="empty"><div style="font-size:60px">🚗</div><p style="font-size:17px;color:var(--ink)"><b>Willkommen bei GarageBook!</b></p><p>Leg dein erstes Fahrzeug an.</p><button id="add">Fahrzeug anlegen</button></div>${installHint()}`;$('#add').onclick=()=>carSheet();return}
+ const all=cars.flatMap(dueItems).filter(x=>x.d.st!=='unk'&&x.kind!=='km').sort((a,b)=>a.d.sort-b.d.sort);
+ const top=all[0],due=allDue().filter(x=>x!==top&&!(top&&x.c===top.c&&x.name===top.name&&x.kind===top.kind));
+ let h=`<div class="mut" style="margin:-4px 2px 10px">${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div>`;
+ // Als Nächstes
+ if(top){const d=top.d;let big,sub=d.label;
+  if(d.st==='over')big='Überfällig';
+  else if(d.kmLeft!=null&&(d.daysLeft==null||d.kmLeft<1500))big=`noch ${fmtKm(d.kmLeft)}`;
+  else if(d.daysLeft!=null)big=d.daysLeft>60?`in ${Math.round(d.daysLeft/30.4)} Monaten`:d.daysLeft===0?'heute':`in ${d.daysLeft} Tagen`;
+  else big=d.label;
+  h+=`<div class="hero2 ${d.st==='ok'?'':d.st}" data-c="${top.c.id}"><div class="k">Als Nächstes · ${vIcon(top.c)} ${esc(vName(top.c))}</div><div class="n">${esc(top.name)}</div><div class="c">${esc(big)}</div><div class="s">${esc(sub)}</div>${d.pct!=null?`<div class="bar"><i style="width:${Math.round(d.pct*100)}%"></i></div>`:''}</div>`}
+ else h+=`<div class="hero2" data-c="${cars[0].id}"><div class="k">Als Nächstes</div><div class="n">Noch nichts geplant</div><div class="s">Tippe hier und trag ein, wann was zuletzt gemacht wurde. Dann zeigt die App hier den nächsten Termin.</div></div>`;
+ // Schnellaktionen
+ h+=`<div class="acts"><button id="qs"><span>🔧</span>Service</button><button id="qf"><span>⛽</span>Tanken</button><button id="qk"><span>📍</span>km-Stand</button><button id="qa"><span>＋</span>Fahrzeug</button></div>`;
+ // Garage
+ h+=`<div class="h2">Garage <small>${cars.length} Fahrzeug${cars.length>1?'e':''}</small></div><div class="garage">`;
+ for(const c of cars){const img=await photoURL(c.cover);const n=dueItems(c).filter(isDue).length;
+  h+=`<div class="gcar${cars.length===1?' solo':''}" data-c="${c.id}" ${img?`style="background-image:url('${img}')"`:''}>${img?'':`<div class="emo">${vIcon(c)}</div>`}<button class="kmb" data-km="${c.id}">km</button>${n?`<span class="tag">${n} fällig</span>`:'<span class="tag">✓ alles ok</span>'}<div class="ov"><b>${esc(vName(c))}</b><span class="km">${fmtKm(c.km)}</span></div></div>`}
+ h+=`</div>`;
+ // Bald fällig
+ if(due.length){h+=`<div class="h2">Bald fällig <small>${due.length}</small></div><div class="card">`;
+  for(const x of due)h+=`<div class="item" data-c="${x.c.id}"><div class="t"><div class="row"><b>${esc(x.name)}</b><span class="pill p-${x.d.st}" style="flex:none">${STL[x.d.st]}</span></div><div class="mut">${cars.length>1?vIcon(x.c)+' '+esc(vName(x.c))+' · ':''}${esc(x.d.label)}</div>${x.d.pct!=null?`<div class="bar" style="color:var(--${x.d.st==='over'?'red':'amb'})"><i style="width:${Math.round(x.d.pct*100)}%"></i></div>`:''}</div></div>`;
+  h+=`</div>`}
+ // Zahlen
  const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c,year),0);
- h+=`<div class="tiles"><div class="tile" id="tcost"><div class="mut">Kosten ${year}</div><div class="big">${fmtEur(cost)}</div><div class="mut">Service + Tanken</div></div><div class="tile" id="tveh"><div class="mut">Versicherung / Monat</div><div class="big">${fmtEur(cars.reduce((a,c)=>a+insMonthly(c),0))}</div></div></div>`;
- h+=`<div class="sec-t">Kilometerstand</div>`;
- for(const c of cars){const img=await photoURL(c.cover);const last=c.kmLog.length?c.kmLog.reduce((a,b)=>a.date>b.date?a:b).date:null;
-  h+=`<div class="card veh" data-c="${c.id}">${img?`<img class="thumb" src="${img}">`:`<div class="thumb">${vIcon(c)}</div>`}<div style="flex:1;min-width:0"><b>${esc(vName(c))}</b><div style="font-size:20px;font-weight:700">${fmtKm(c.km)}</div><div class="mut">${last?'Stand vom '+fmtD(last):'noch kein Stand'}</div></div><button class="sec" data-km="${c.id}" style="flex:none">km</button></div>`}
+ const kpm=cars.reduce((a,c)=>{const k=kmPerDay(c);return k?a+k*30.4:a},0);
+ const fsAll=cars.map(fuelStats).filter(f=>f.avg!=null);const avg=fsAll.length===1?fsAll[0].avg:null;
+ h+=`<div class="h2">Zahlen</div><div class="stats"><div id="tcost"><span class="mut">Kosten ${year}</span><b>${fmtEur(cost)}</b></div><div><span class="mut">km pro Monat</span><b>${kpm?fmtKm(kpm):'–'}</b></div>
+  <div><span class="mut">Ø Verbrauch</span><b>${avg!=null?fmtL(avg)+' l':fsAll.length>1?'je Fahrzeug':'–'}</b></div><div><span class="mut">Versicherung/Monat</span><b>${fmtEur(cars.reduce((a,c)=>a+insMonthly(c),0))}</b></div></div>`;
+ const open=cars.reduce((n,c)=>n+c.tasks.filter(t=>!t.lastDate&&t.lastKm==null).length,0);
+ if(open)h+=`<div class="hint">ℹ️ Bei ${open} Wartungspunkt(en) fehlt noch „zuletzt gemacht“. Im Fahrzeug antippen und eintragen, dann rechnet die App sie mit.</div>`;
  h+=installHint();
  app.innerHTML=h;
  app.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>go({tab:'veh',id:e.dataset.c}));
  app.querySelectorAll('[data-km]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();kmSheet(cars.find(c=>c.id===e.dataset.km))});
- $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));$('#qf').onclick=()=>chooseCar(c=>fuelSheet(c));
- $('#tcost').onclick=()=>go({tab:'hist'});$('#tveh').onclick=()=>go({tab:'veh'})}
+ $('#qs').onclick=()=>chooseCar(c=>serviceSheet(c));$('#qk').onclick=()=>chooseCar(c=>kmSheet(c));$('#qf').onclick=()=>chooseCar(c=>fuelSheet(c));$('#qa').onclick=()=>carSheet();
+ $('#tcost').onclick=()=>go({tab:'hist'})}
 function chooseCar(fn){if(cars.length===1)return fn(cars[0]);
  const s=sheet(`<h3>Welches Fahrzeug?</h3><div class="card" style="padding:4px 12px;margin-top:10px">${cars.map(c=>`<div class="item" data-c="${c.id}"><span style="font-size:24px">${vIcon(c)}</span><div class="t"><b>${esc(vName(c))}</b><div class="mut">${esc(c.plate)||'&nbsp;'}</div></div></div>`).join('')}</div>`);
  s.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>fn(cars.find(c=>c.id===e.dataset.c)))}
@@ -336,7 +373,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div class="sec-t">Zurücksetzen</div><div class="card"><button class="del full" id="wipe">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 1.9</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 2.0</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
