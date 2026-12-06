@@ -507,7 +507,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div style="text-align:center;margin:22px 0 0"><button class="link" id="wipe" style="color:var(--red);font-size:14px;font-weight:600">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.4.1</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.4.2</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -895,8 +895,8 @@ function openNote(){if(settings.openNote===false||document.querySelector('.tut')
 const T0=Date.now();
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&!window._reloadPending)sp.remove()},5000);
 function updReload(){try{sessionStorage.setItem('gb-skip','1')}catch(e){}location.reload()}
-function endSplash(){const sp=$('#splash');if(!sp){if(!settings.tut2)tutorial();else openNote();return}if(settings.splash===false||document.documentElement.classList.contains('nosplash')){sp.remove();if(!settings.tut2)tutorial();else openNote();return}
- const go2=()=>{if(!sp.isConnected)return;if(window._reloadPending){updReload();return}if(!settings.tut2)tutorial();sp.classList.add('out');setTimeout(()=>{sp.remove();openNote()},450)};sp.onclick=go2;setTimeout(go2,Math.max(0,2300-(Date.now()-T0)))}
+function endSplash(){const sp=$('#splash');if(!sp){if(!settings.tut2&&!cars.length)tutorial();else openNote();return}if(settings.splash===false||document.documentElement.classList.contains('nosplash')){sp.remove();if(!settings.tut2&&!cars.length)tutorial();else openNote();return}
+ const go2=()=>{if(!sp.isConnected)return;if(window._reloadPending){updReload();return}if(!settings.tut2&&!cars.length)tutorial();sp.classList.add('out');setTimeout(()=>{sp.remove();openNote()},450)};sp.onclick=go2;setTimeout(go2,Math.max(0,2300-(Date.now()-T0)))}
 
 // ================= Start =================
 (async()=>{cars=(await kvGet('cars'))||[];cars.forEach(migrate);settings={...settings,...((await kvGet('settings'))||{})};applyTheme();
