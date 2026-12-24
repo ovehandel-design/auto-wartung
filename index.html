@@ -67,6 +67,7 @@ textarea{min-height:70px}
 .chk{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line);color:var(--ink);font-size:16px;margin:0}.chk:first-child{border-top:0}.chk input{width:22px;height:22px;flex:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--acc)}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}.empty .bigi{width:84px;height:84px;border-radius:28px;margin:0 auto 14px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--pri);display:flex;align-items:center;justify-content:center}.empty .bigi svg{width:44px;height:44px}
 .hint{background:var(--card2);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.card>.sec-t+.item{border-top:0;padding-top:2px}
 .hist{padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.hist:first-child{border-top:0;padding-top:2px}
 nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:0 auto;z-index:30;background:var(--tab);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--line);border-radius:30px;display:flex;padding:6px;box-shadow:0 10px 30px #00000030}
 nav button{flex:1;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;font-size:11px;font-weight:600;border-radius:24px}
@@ -202,9 +203,9 @@ const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalo
 
 const DEFAULTS={
  auto:[['Ölwechsel + Ölfilter',15000,12],['Inspektion',30000,24],['Luftfilter wechseln',30000,24],['Innenraumfilter wechseln',15000,12],['Bremsflüssigkeit wechseln',null,24],
-  ['Bremsbeläge prüfen',30000,null],['Kraftstofffilter wechseln',60000,48],['Zahnriemen wechseln',120000,72],['Kühlmittel prüfen',null,24],['Klimaanlage warten',null,24],['Reifen wechseln (Sommer ↔ Winter)',null,6]],
+  ['Bremsbeläge vorne wechseln',40000,null],['Bremsscheiben vorne wechseln',80000,null],['Bremsbeläge + Scheiben vorne wechseln',80000,null],['Bremssättel vorne prüfen',null,24],['Bremsbeläge hinten wechseln',60000,null],['Bremsscheiben hinten wechseln',100000,null],['Bremsbeläge + Scheiben hinten wechseln',100000,null],['Bremssättel hinten prüfen',null,24],['Kraftstofffilter wechseln',60000,48],['Zahnriemen wechseln',120000,72],['Kühlmittel prüfen',null,24],['Klimaanlage warten',null,24],['Reifen wechseln (Sommer ↔ Winter)',null,6]],
  moto:[['Ölwechsel + Ölfilter',6000,12],['Kette reinigen & schmieren',800,null],['Kettenspannung prüfen',1000,null],['Kettensatz wechseln',20000,null],['Luftfilter wechseln',12000,24],['Zündkerzen wechseln',12000,24],
-  ['Bremsflüssigkeit wechseln',null,24],['Kupplungsflüssigkeit wechseln',null,24],['Bremsbeläge prüfen',6000,12],['Gabelöl wechseln',20000,24],['Ventilspiel prüfen',24000,null],['Kühlmittel wechseln',null,24],
+  ['Bremsflüssigkeit wechseln',null,24],['Kupplungsflüssigkeit wechseln',null,24],['Bremsbeläge vorne wechseln',15000,null],['Bremsscheiben vorne wechseln',40000,null],['Bremsbeläge + Scheiben vorne wechseln',40000,null],['Bremssättel vorne prüfen',null,24],['Bremsbeläge hinten wechseln',20000,null],['Bremsscheiben hinten wechseln',40000,null],['Bremsbeläge + Scheiben hinten wechseln',40000,null],['Bremssättel hinten prüfen',null,24],['Gabelöl wechseln',20000,24],['Ventilspiel prüfen',24000,null],['Kühlmittel wechseln',null,24],
   ['Batterie prüfen / laden',null,12],['Lenkkopflager prüfen',null,24],['Saisonstart-Check (Licht, Bremsen, Reifendruck)',null,12]]};
 const FUEL_TASKS={benzin:[['Zündkerzen wechseln',60000,48]],diesel:[['Glühkerzen wechseln',100000,null]]};
 const RENAME={'Luftfilter':'Luftfilter wechseln','Innenraumfilter':'Innenraumfilter wechseln','Bremsflüssigkeit':'Bremsflüssigkeit wechseln','Kraftstofffilter':'Kraftstofffilter wechseln',
@@ -217,7 +218,16 @@ function syncTires(c){const want=c.tireType==='allwetter'?TIRE_CHECK:TIRE_SWAP,o
 function migrate(c){c.fuels=c.fuels||[];
  if(!c.mig2){if(c.type==='auto'&&!c.tasks.some(t=>/kraftstofffilter/i.test(t.name)))c.tasks.push(mkTask(['Kraftstofffilter wechseln',60000,48]));c.mig2=true}
  if(!c.mig3){c.tasks.forEach(t=>{if(RENAME[t.name])t.name=RENAME[t.name]});c.mig3=true}
+ if(!c.mig6){migBrakes(c);c.mig5=c.mig6=true}
  if(!c.mig4){if(c.type==='moto'){for(const d of DEFAULTS.moto)if(!c.tasks.some(t=>t.name===d[0]))c.tasks.push(mkTask(d));const rp=c.tasks.find(t=>t.name==='Reifen prüfen (Profil & Luftdruck)');const used=new Set(c.services.flatMap(x=>x.taskIds));if(rp&&!used.has(rp.id))c.tasks=c.tasks.filter(t=>t!==rp)}c.mig4=true}}
+const BRAKES={auto:[['Bremsbeläge vorne wechseln',40000,null],['Bremsscheiben vorne wechseln',80000,null],['Bremsbeläge + Scheiben vorne wechseln',80000,null],['Bremssättel vorne prüfen',null,24],['Bremsbeläge hinten wechseln',60000,null],['Bremsscheiben hinten wechseln',100000,null],['Bremsbeläge + Scheiben hinten wechseln',100000,null],['Bremssättel hinten prüfen',null,24]],moto:[['Bremsbeläge vorne wechseln',15000,null],['Bremsscheiben vorne wechseln',40000,null],['Bremsbeläge + Scheiben vorne wechseln',40000,null],['Bremssättel vorne prüfen',null,24],['Bremsbeläge hinten wechseln',20000,null],['Bremsscheiben hinten wechseln',40000,null],['Bremsbeläge + Scheiben hinten wechseln',40000,null],['Bremssättel hinten prüfen',null,24]]};
+// Bremsen getrennt nach vorne/hinten: alter Punkt „Bremsbeläge prüfen“ bleibt nur, wenn er schon Einträge hat
+function migBrakes(c){const used=new Set(c.services.flatMap(x=>x.taskIds));const old=c.tasks.find(t=>t.name==='Bremsbeläge prüfen');
+ let at=c.tasks.indexOf(old);if(old&&!used.has(old.id)&&!old.lastDate&&old.lastKm==null){c.tasks.splice(at,1)}else at=at<0?c.tasks.length:at+1;
+ const add=(BRAKES[c.type]||BRAKES.auto).filter(d=>!c.tasks.some(t=>t.name===d[0])).map(mkTask);const fb=c.tasks.findIndex(t=>isBrake(t.name));c.tasks.splice(fb>=0?fb:Math.min(at,c.tasks.length),0,...add)}
+const isBrake=n=>/^Brems(beläge|scheiben|sättel)/.test(n);
+const brakeOrder=(c,n)=>{const i=(BRAKES[c.type]||BRAKES.auto).findIndex(d=>d[0]===n);return i<0?99:i};
+function coverIds(c,t){const m=t.name.match(/^Brems(beläge|scheiben) (vorne|hinten)/);if(!m)return [t.id];const k=c.tasks.find(x=>x.name===`Bremsbeläge + Scheiben ${m[2]} wechseln`);return k?[t.id,k.id]:[t.id]}
 const FUELS={benzin:'Benzin',diesel:'Diesel'};
 const mkTask=([name,km,months])=>({id:uid(),name,km,months,lastDate:null,lastKm:null});
 const mkTasks=(type,fuel='benzin')=>[...DEFAULTS[type],...(type==='auto'?FUEL_TASKS[fuel]:[])].map(mkTask);
@@ -354,7 +364,7 @@ async function renderDash(){
  const year=String(new Date().getFullYear()),cost=cars.reduce((s,c)=>s+c.services.filter(x=>x.date.startsWith(year)).reduce((a,x)=>a+(x.cost||0),0)+fuelCost(c,year),0);
  const kpm=cars.reduce((a,c)=>{const k=kmPerDay(c);return k?a+k*30.4:a},0);
  const fsAll=cars.map(fuelStats).filter(f=>f.avg!=null);const avg=fsAll.length===1?fsAll[0].avg:null;
- h+=`<div class="h2">Zahlen</div>${chart(cars)}<div class="stats"><div class="cp" id="tcost"><span class="mut">Kosten ${year}</span><b>${fmtEur(cost)}</b></div><div><span class="mut">km pro Monat</span><b>${kpm?fmtKm(kpm):'–'}</b></div>
+ h+=`<div class="h2">Zahlen</div>${chart(cars)}<div class="stats"><div class="cp" id="tcost"><span class="mut">Kosten ${year}</span><b>${fmtEur(cost)}</b></div><div><span class="mut">km pro Monat (geschätzt)</span><b>${kpm?fmtKm(kpm):'–'}</b>${kpm?`<span class="mut">≈ ${fmtKm(Math.round(kpm*12/100)*100)} im Jahr</span>`:''}</div>
   <div><span class="mut">Ø Verbrauch</span><b>${avg!=null?fmtL(avg)+' l':fsAll.length>1?'je Fahrzeug':'–'}</b></div><div><span class="mut">Versicherung/Monat</span><b>${fmtEur(cars.reduce((a,c)=>a+insMonthly(c),0))}</b></div></div>`;
  const open=cars.reduce((n,c)=>n+c.tasks.filter(t=>!t.lastDate&&t.lastKm==null).length,0);
  if(open)h+=`<div class="hint">Bei ${open} Wartungspunkt(en) fehlt noch „zuletzt gemacht“. Im Fahrzeug antippen und eintragen, dann rechnet die App sie mit.</div>`;
@@ -398,16 +408,25 @@ async function renderCar(c){
  let h=`<div class="chero" style="${hero?`background-image:url('${hero}')`:`background:linear-gradient(150deg,${c.color||'#475569'},#0B0D11)`}">${hero?'':`<div class="big-ic">${vIcon(c)}</div><button class="phb" id="addph1">${ico('cam')} Foto</button>`}
  <div class="ov"><div class="cs">${esc([c.make,c.type==='moto'?'Motorrad':FUELS[c.fuel||'benzin'],c.plate].filter(Boolean).join(' · '))}</div><h2>${esc(vName(c))}</h2></div>
  <span class="tag" style="background:${dl.length?(ov?ST_COL.over:ST_COL.soon):ST_COL.ok}">${dl.length?`${dl.length} fällig`:`${ico('check')} Alles ok`}</span></div>`;
- h+=`<div class="tiles"><div class="tile" id="tkm"><div class="mut">km-Stand</div><div class="big">${c.km!=null?Math.round(c.km).toLocaleString('de-DE'):'–'}</div><div class="mut" style="color:var(--pri);font-weight:600">ändern</div></div>
+ h+=`<div class="tiles"><div class="tile" id="tkm"><div class="mut">km-Stand</div><div class="big">${c.km!=null?Math.round(c.km).toLocaleString('de-DE'):'–'}</div><div class="mut" style="color:var(--pri);font-weight:600">${kmPerDay(c)?`≈ ${(Math.round(kmPerDay(c)*365/100)*100).toLocaleString('de-DE')} km/Jahr`:'ändern'}</div></div>
  <div class="tile" id="tfu"><div class="mut">Verbrauch</div><div class="big">${fs.avg!=null?fmtL(fs.avg)+' l':'–'}</div><div class="mut">pro 100 km</div></div>
  <div class="tile" id="tcost"><div class="mut">Kosten</div><div class="big">${fmtEur(cost).replace(/,\d\d/,'')}</div><div class="mut">gesamt</div></div></div>`;
  h+=`<div class="seg" style="margin-bottom:14px">${[['wart','Wartung'],['fuel','Tanken'],['hist','Historie'],['info','Infos']].map(([k,v])=>`<button data-ct="${k}" class="${ct===k?'on':''}">${v}</button>`).join('')}</div>`;
  const svcs=[...c.services].sort((a,b)=>a.date<b.date?1:-1);
  if(ct==='wart'){h+=`<div class="card"><div>`;
-  for(const x of list)h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}" data-p="${x.pos||''}">${ring(x.d.pct,x.d.st,38,5)}<div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
+  const brakes=list.filter(x=>x.kind==='task'&&isBrake(x.name)).sort((a,b)=>brakeOrder(c,a.name)-brakeOrder(c,b.name)||a.name.localeCompare(b.name));
+  for(const x of list.filter(x=>!brakes.includes(x)))h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}" data-p="${x.pos||''}">${ring(x.d.pct,x.d.st,38,5)}<div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
   if(!c.huDate)h+=`<div class="item" data-k="hu">${ring(0,'unk',38,5)}<div class="t"><b>HU / TÜV</b><div class="mut">Nächsten Termin eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
   if(!c.insDate)h+=`<div class="item" data-k="ins"><div class="ic" style="width:38px;height:38px;border-radius:50%">${ico('note')}</div><div class="t"><b>Versicherung</b><div class="mut">${esc(insText(c))||'Beitrag eintragen'}</div></div><span class="mut">${ico('right')}</span></div>`;
   h+=`</div><div class="row wrap" style="margin-top:14px"><button id="svc">${ico('plus')} Service</button><button class="sec" id="tasks">Intervalle</button></div></div>`}
+ if(ct==='wart'){const brakes=list.filter(x=>x.kind==='task'&&isBrake(x.name)).sort((a,b)=>brakeOrder(c,a.name)-brakeOrder(c,b.name)||a.name.localeCompare(b.name));
+  if(brakes.length){const w=brakes.some(x=>x.d.st==='over')?'over':brakes.some(x=>x.d.st==='soon')?'soon':brakes.every(x=>x.d.st==='unk')?'unk':'ok';
+   h+=`<div class="h2">Bremsen <span class="pill p-${w}" style="font-family:-apple-system,system-ui,sans-serif">${w==='ok'?'Alles ok':STL[w]}</span></div><div class="card">`;
+   let side='';for(const x of brakes){const sd=/hinten/.test(x.name)?'Hinten':/vorne/.test(x.name)?'Vorne':'Allgemein';
+    if(sd!==side){side=sd;h+=`<div class="sec-t" style="margin:${brakes[0]===x?'0':'14px'} 0 2px">${sd}</div>`}
+    const short=x.name.replace(/^Bremsbeläge \+ Scheiben (vorne|hinten) wechseln$/,'Beläge + Scheiben wechseln').replace(/^Bremsbeläge (vorne|hinten) wechseln$/,'Beläge wechseln').replace(/^Bremsscheiben (vorne|hinten) wechseln$/,'Scheiben wechseln').replace(/^Bremssättel (vorne|hinten) prüfen$/,'Sättel prüfen');
+    h+=`<div class="item" data-k="task" data-t="${x.t.id}">${ring(x.d.pct,x.d.st,38,5)}<div class="t"><b>${esc(short)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`}
+   h+=`</div>`}}
  if(ct==='fuel'){h+=`<div class="card">`;
   if(fs.avg!=null)h+=`<div class="row" style="margin-bottom:8px"><div><div class="mut">Ø Verbrauch</div><div class="bign">${fmtL(fs.avg)} <span style="font-size:14px">l/100 km</span></div></div><div><div class="mut">Letzte Füllung</div><div class="bign">${fmtL(fs.last)} <span style="font-size:14px">l/100 km</span></div></div></div>${fs.costPer100?`<div class="mut" style="margin-bottom:6px">≈ ${fmtEur(fs.costPer100)} Sprit pro 100 km</div>`:''}`;
   else h+=`<div class="mut" style="margin-bottom:6px">${fs.sorted.length?'Beim nächsten Volltanken rechnet die App den Verbrauch aus.':'Trag beim Tanken km-Stand und Liter ein. Ab dem zweiten Mal Volltanken siehst du hier deinen Verbrauch.'}</div>`;
@@ -507,7 +526,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div style="text-align:center;margin:22px 0 0"><button class="link" id="wipe" style="color:var(--red);font-size:14px;font-weight:600">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.4.2</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.5</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
@@ -748,7 +767,7 @@ function serviceSheet(c,sv,preTask){const isNew=!sv;sv=sv||{id:uid(),date:today(
  let photos=[...sv.photos];const added=[];
  const s=sheet(`<h3>${isNew?'Service eintragen':'Service bearbeiten'}</h3><div class="mut">${vIcon(c)} ${esc(vName(c))}</div>
  <div class="row"><div><label>Datum</label><input id="date" type="date" value="${sv.date}"></div><div><label>Kilometerstand</label><input id="km" inputmode="numeric" value="${sv.km??''}"></div></div>
- <label>Was wurde gemacht?</label><div class="card" style="padding:2px 12px;margin:0">${c.tasks.map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${sv.taskIds.includes(t.id)?'checked':''}>${esc(t.name)}</label>`).join('')}</div>
+ <label>Was wurde gemacht?</label><div class="card" style="padding:2px 12px;margin:0">${c.tasks.filter(t=>!isBrake(t.name)).map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${sv.taskIds.includes(t.id)?'checked':''}>${esc(t.name)}</label>`).join('')}</div>${c.tasks.some(t=>isBrake(t.name))?`<label>Bremsen</label><div class="card" style="padding:2px 12px;margin:0">${c.tasks.filter(t=>isBrake(t.name)).sort((a,b)=>brakeOrder(c,a.name)-brakeOrder(c,b.name)).map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${sv.taskIds.includes(t.id)?'checked':''}>${esc(t.name)}</label>`).join('')}</div>`:''}
  <label>Notiz (Werkstatt, Teile, Öl-Sorte …)</label><textarea id="note">${esc(sv.note)}</textarea>
  <label>Kosten (€)</label><input id="cost" inputmode="decimal" value="${sv.cost!=null?String(sv.cost).replace('.',','):''}">
  <label>Rechnung / Belege</label><div class="gallery" id="rg"></div><button class="sec full" id="addr" style="margin-top:8px">📎 Rechnung fotografieren</button>
@@ -765,7 +784,7 @@ function serviceSheet(c,sv,preTask){const isNew=!sv;sv=sv||{id:uid(),date:today(
  if(isNew)s.querySelector('#cancel').onclick=async()=>{for(const p of added)await phDel(p);closeSheet()};
  else s.querySelector('#del').onclick=async()=>{if(!confirm('Diesen Eintrag löschen?'))return;for(const p of [...sv.photos,...added])await phDel(p);c.services=c.services.filter(x=>x!==sv);recompute(c);await save();refresh()}}
 // „Zuletzt gemacht“ je Intervall aus der Historie ableiten; eine von Hand eingetragene, neuere Angabe bleibt stehen
-function recompute(c){for(const t of c.tasks){const hs=c.services.filter(s=>s.taskIds.includes(t.id)).sort((a,b)=>a.date<b.date?1:-1)[0];
+function recompute(c){for(const t of c.tasks){const ids=coverIds(c,t);const hs=c.services.filter(s=>s.taskIds.some(i=>ids.includes(i))).sort((a,b)=>a.date<b.date?1:-1)[0];
  if(hs&&(t.fromSvc||!t.lastDate||hs.date>=t.lastDate)){t.lastDate=hs.date;t.lastKm=hs.km;t.fromSvc=true}
  else if(!hs&&t.fromSvc){t.lastDate=null;t.lastKm=null;t.fromSvc=false}}}
 
@@ -805,8 +824,8 @@ async function photoSheet(c,pid,src){const u=await photoURL(pid);const isPhoto=s
  if(b('d'))b('d').onclick=async()=>{if(!confirm('Bild löschen?'))return;if(isPhoto){c.photos=c.photos.filter(x=>x!==pid);if(c.cover===pid)c.cover=c.photos[0]||null}else c.schein=null;await phDel(pid);await save();refresh()}}
 
 // ================= Teileliste, Kalender, Start =================
-const PARTS=[[/^Ölwechsel/,['Motoröl','Ölfilter','Dichtring Ölablassschraube']],[/^Inspektion/,['Ölfilter','Luftfilter','Innenraumfilter','Motoröl']],[/^Luftfilter/,['Luftfilter']],[/^Innenraumfilter/,['Innenraumfilter']],
- [/^Kraftstofffilter/,['Kraftstofffilter']],[/^Zündkerzen/,['Zündkerzen']],[/^Glühkerzen/,['Glühkerzen']],[/^(Brems|Kupplungs)flüssigkeit/,['Bremsflüssigkeit DOT 4']],[/^Bremsbeläge/,['Bremsbeläge vorne','Bremsbeläge hinten','Bremsscheiben vorne']],
+const PARTS=[[/^Bremsbeläge \+ Scheiben vorne/,['Bremsscheiben vorne','Bremsbeläge vorne','Verschleißanzeige vorne']],[/^Bremsbeläge \+ Scheiben hinten/,['Bremsscheiben hinten','Bremsbeläge hinten','Verschleißanzeige hinten']],[/^Ölwechsel/,['Motoröl','Ölfilter','Dichtring Ölablassschraube']],[/^Inspektion/,['Ölfilter','Luftfilter','Innenraumfilter','Motoröl']],[/^Luftfilter/,['Luftfilter']],[/^Innenraumfilter/,['Innenraumfilter']],
+ [/^Kraftstofffilter/,['Kraftstofffilter']],[/^Zündkerzen/,['Zündkerzen']],[/^Glühkerzen/,['Glühkerzen']],[/^(Brems|Kupplungs)flüssigkeit/,['Bremsflüssigkeit DOT 4']],[/^Bremsbeläge vorne/,['Bremsbeläge vorne','Verschleißanzeige vorne']],[/^Bremsbeläge hinten/,['Bremsbeläge hinten','Verschleißanzeige hinten']],[/^Bremsbeläge/,['Bremsbeläge vorne','Bremsbeläge hinten']],[/^Bremsscheiben vorne/,['Bremsscheiben vorne','Bremsbeläge vorne']],[/^Bremsscheiben hinten/,['Bremsscheiben hinten','Bremsbeläge hinten']],[/^Bremssättel vorne/,['Bremssattel vorne','Reparatursatz Bremssattel']],[/^Bremssättel hinten/,['Bremssattel hinten','Reparatursatz Bremssattel']],
  [/^Zahnriemen/,['Zahnriemensatz mit Wasserpumpe']],[/^Kühlmittel/,['Kühlmittel']],[/^Klimaanlage/,['Klimaanlagenreiniger','Innenraumfilter']],[/^Reifen/,['Reifen']],[/^Kette (reinigen|schmieren)/i,['Kettenspray','Kettenreiniger']],
  [/^Kettensatz/,['Kettensatz']],[/^Gabelöl/,['Gabelöl','Gabeldichtringe']],[/^Batterie/,['Batterie','Batterieladegerät']],[/^Ventilspiel/,['Ventildeckeldichtung']]];
 const partsFor=t=>t?(PARTS.find(([r])=>r.test(t.name))||[0,[]])[1]:[];
