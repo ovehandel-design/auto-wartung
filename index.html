@@ -413,12 +413,10 @@ async function renderCar(c){
  <div class="tile" id="tcost"><div class="mut">Kosten</div><div class="big">${fmtEur(cost).replace(/,\d\d/,'')}</div><div class="mut">gesamt</div></div></div>`;
  h+=`<div class="seg" style="margin-bottom:14px">${[['wart','Wartung'],['fuel','Tanken'],['hist','Historie'],['info','Infos']].map(([k,v])=>`<button data-ct="${k}" class="${ct===k?'on':''}">${v}</button>`).join('')}</div>`;
  const svcs=[...c.services].sort((a,b)=>a.date<b.date?1:-1);
- if(ct==='wart'){h+=`<div class="card"><div>`;
+ if(ct==='wart'){h+=`<div class="row" style="margin-bottom:12px"><button id="svc">${ico('plus')} Service</button><button class="sec" id="tasks">Intervalle</button></div><div class="card"><div>`;
   const brakes=list.filter(x=>x.kind==='task'&&isBrake(x.name)).sort((a,b)=>brakeOrder(c,a.name)-brakeOrder(c,b.name)||a.name.localeCompare(b.name));
-  for(const x of list.filter(x=>!brakes.includes(x)))h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}" data-p="${x.pos||''}">${ring(x.d.pct,x.d.st,38,5)}<div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
-  if(!c.huDate)h+=`<div class="item" data-k="hu">${ring(0,'unk',38,5)}<div class="t"><b>HU / TÜV</b><div class="mut">Nächsten Termin eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
-  if(!c.insDate)h+=`<div class="item" data-k="ins"><div class="ic" style="width:38px;height:38px;border-radius:50%">${ico('note')}</div><div class="t"><b>Versicherung</b><div class="mut">${esc(insText(c))||'Beitrag eintragen'}</div></div><span class="mut">${ico('right')}</span></div>`;
-  h+=`</div><div class="row wrap" style="margin-top:14px"><button id="svc">${ico('plus')} Service</button><button class="sec" id="tasks">Intervalle</button></div></div>`}
+  for(const x of list.filter(x=>!brakes.includes(x)&&x.kind!=='hu'&&x.kind!=='ins'))h+=`<div class="item" data-k="${x.kind}" data-t="${x.t?x.t.id:''}" data-p="${x.pos||''}">${ring(x.d.pct,x.d.st,38,5)}<div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
+  h+=`</div></div>`}
  if(ct==='wart'){const brakes=list.filter(x=>x.kind==='task'&&isBrake(x.name)).sort((a,b)=>brakeOrder(c,a.name)-brakeOrder(c,b.name)||a.name.localeCompare(b.name));
   if(brakes.length){const w=brakes.some(x=>x.d.st==='over')?'over':brakes.some(x=>x.d.st==='soon')?'soon':brakes.every(x=>x.d.st==='unk')?'unk':'ok';
    h+=`<div class="h2">Bremsen <span class="pill p-${w}" style="font-family:-apple-system,system-ui,sans-serif">${w==='ok'?'Alles ok':STL[w]}</span></div><div class="card">`;
@@ -426,7 +424,12 @@ async function renderCar(c){
     if(sd!==side){side=sd;h+=`<div class="sec-t" style="margin:${brakes[0]===x?'0':'14px'} 0 2px">${sd}</div>`}
     const short=x.name.replace(/^Bremsbeläge \+ Scheiben (vorne|hinten) wechseln$/,'Beläge + Scheiben wechseln').replace(/^Bremsbeläge (vorne|hinten) wechseln$/,'Beläge wechseln').replace(/^Bremsscheiben (vorne|hinten) wechseln$/,'Scheiben wechseln').replace(/^Bremssättel (vorne|hinten) prüfen$/,'Sättel prüfen');
     h+=`<div class="item" data-k="task" data-t="${x.t.id}">${ring(x.d.pct,x.d.st,38,5)}<div class="t"><b>${esc(short)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`}
-   h+=`</div>`}}
+   h+=`</div>`}
+  h+=`<div class="h2">Termine & Versicherung</div><div class="card"><div>`;
+  for(const x of list.filter(x=>x.kind==='hu'||x.kind==='ins'))h+=`<div class="item" data-k="${x.kind}" data-t="">${ring(x.d.pct,x.d.st,38,5)}<div class="t"><b>${esc(x.name)}</b><div class="mut">${esc(x.d.label)}</div></div><span class="pill p-${x.d.st}">${STL[x.d.st]}</span></div>`;
+  if(!c.huDate)h+=`<div class="item" data-k="hu">${ring(0,'unk',38,5)}<div class="t"><b>HU / TÜV</b><div class="mut">Nächsten Termin eintragen</div></div><span class="pill p-unk">Offen</span></div>`;
+  if(!c.insDate)h+=`<div class="item" data-k="ins"><div class="ic" style="width:38px;height:38px;border-radius:50%">${ico('note')}</div><div class="t"><b>Versicherung</b><div class="mut">${esc(insText(c))||'Beitrag eintragen'}</div></div><span class="mut">${ico('right')}</span></div>`;
+  h+=`</div></div>`}
  if(ct==='fuel'){h+=`<div class="card">`;
   if(fs.avg!=null)h+=`<div class="row" style="margin-bottom:8px"><div><div class="mut">Ø Verbrauch</div><div class="bign">${fmtL(fs.avg)} <span style="font-size:14px">l/100 km</span></div></div><div><div class="mut">Letzte Füllung</div><div class="bign">${fmtL(fs.last)} <span style="font-size:14px">l/100 km</span></div></div></div>${fs.costPer100?`<div class="mut" style="margin-bottom:6px">≈ ${fmtEur(fs.costPer100)} Sprit pro 100 km</div>`:''}`;
   else h+=`<div class="mut" style="margin-bottom:6px">${fs.sorted.length?'Beim nächsten Volltanken rechnet die App den Verbrauch aus.':'Trag beim Tanken km-Stand und Liter ein. Ab dem zweiten Mal Volltanken siehst du hier deinen Verbrauch.'}</div>`;
@@ -526,7 +529,7 @@ function renderSettings(){
  <div class="sec-t">Datensicherung</div><div class="card"><div class="mut" style="margin-bottom:10px">Alles ist nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup und leg es in iCloud Drive (Dateien-App).</div>
  <button class="full" id="exp">Backup erstellen</button><button class="sec full" id="imp" style="margin-top:8px">Backup wiederherstellen</button></div>
  <div style="text-align:center;margin:22px 0 0"><button class="link" id="wipe" style="color:var(--red);font-size:14px;font-weight:600">Alle Daten löschen</button></div>
- ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.5</div>`;
+ ${installHint()}<div class="mut" style="text-align:center;margin:20px 0">GarageBook · Version 3.5.1</div>`;
  const saveS=async()=>{const d=num($('#sd').value),k=num($('#sk').value);if(d!=null&&d>=0)settings.soonDays=Math.round(d);if(k!=null&&k>=0)settings.soonKm=Math.round(k);await save();toast('Gespeichert')};
  $('#sd').onchange=saveS;$('#sk').onchange=saveS;
  $('#bdg').onclick=async()=>{if(!settings.badge){try{if('Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen wurden nicht erlaubt');return}}}catch(e){}settings.badge=true}else settings.badge=false;await save();renderSettings();toast(settings.badge?'Zahl am Icon ist an':'Zahl am Icon ist aus')};
